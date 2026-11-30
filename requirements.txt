@@ -11,3 +11,8 @@ tqdm
 
 # Demo 用
 gradio>=4.0
+
+# Web 后端（web/server.py）用
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9

@@ -1,25 +1,24 @@
-"""TomatoGuard 前端后端：静态托管 + 真实模型推理。
+"""TomatoGuard 前端后端：静态托管 + 真实模型推理 + 数据层接入。
 
     python web/server.py                    # http://127.0.0.1:8000
     python web/server.py --port 8010
     python web/server.py --ckpt runs/e1b_resnet18_ft_r100_s42/best.pth
 
 只读复用 src/ 下的模型与预处理，不写 runs/、results/，也不改动 app.py（Gradio Demo）。
+数据层统一走 web.db（A 岗交付），本文件只做路由与字段契约，不直接写 SQL。
 """
 
 from __future__ import annotations
 
 import argparse
 import base64
-import hashlib
 import io
 import json
 import os
-import secrets
 import sys
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -32,7 +31,7 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
-from fastapi import Cookie, FastAPI, File, HTTPException, Request, UploadFile  # noqa: E402
+from fastapi import Cookie, FastAPI, File, HTTPException, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
@@ -42,6 +41,7 @@ from src.config import load_config  # noqa: E402
 from src.data.transforms import build_eval_transform  # noqa: E402
 from src.models.build import build_model, count_parameters, guess_model_name, load_checkpoint  # noqa: E402
 from src.models.gradcam import GradCAM, denormalize, overlay_cam  # noqa: E402
+from web import db  # noqa: E402  A 岗交付的统一数据层
 
 DEFAULT_MEAN = [0.485, 0.456, 0.406]
 DEFAULT_STD = [0.229, 0.224, 0.225]
@@ -74,12 +74,8 @@ CLASS_DISEASE_ID = {
 STATE: dict = {}
 LOCK = threading.Lock()
 
-# ---------------------------------------------------------------- Auth（文件 + 内存 session，课程项目级别）
+# ---------------------------------------------------------------- Auth（统一走 web.db，替代 users.json + 内存 session）
 
-AUTH_DIR = ROOT / "web" / "data"
-USERS_FILE = AUTH_DIR / "users.json"
-SESSIONS: dict[str, str] = {}  # sid -> username
-SESSIONS_EXPIRE: dict[str, float] = {}  # sid -> expire timestamp
 AUTH_COOKIE = "tg_sid"
 AUTH_TTL_SEC = 7 * 24 * 3600
 
@@ -89,98 +85,64 @@ class _AuthRequest(BaseModel):
     password: str = Field(min_length=4, max_length=64)
 
 
-def _hash_pw(password: str, salt: bytes | None = None) -> str:
-    if salt is None:
-        salt = secrets.token_bytes(16)
-    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 120_000)
-    return f"pbkdf2_sha256$120000${salt.hex()}${dk.hex()}"
+class _AnnotateRequest(BaseModel):
+    task_id: int
+    label: str
+    note: str = ""
 
 
-def _verify_pw(password: str, stored: str) -> bool:
-    try:
-        algo, iters, salt_hex, dk_hex = stored.split("$")
-        assert algo == "pbkdf2_sha256"
-        assert int(iters) == 120_000
-        salt = bytes.fromhex(salt_hex)
-        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, int(iters))
-        return secrets.compare_digest(dk.hex(), dk_hex)
-    except Exception:
-        return False
+class _ReviewRequest(BaseModel):
+    final_label: str
+    note: str = ""
 
 
-def _load_users() -> dict:
-    if not USERS_FILE.exists():
-        return {}
-    try:
-        return json.loads(USERS_FILE.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+class _ExportRequest(BaseModel):
+    version_name: str
+    base_dataset: str = db.DEFAULT_DATASET
 
 
-def _save_users(users: dict) -> None:
-    AUTH_DIR.mkdir(parents=True, exist_ok=True)
-    USERS_FILE.write_text(json.dumps(users, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-def _seed_users() -> None:
-    """首次启动时写入默认账号：admin/admin123、user/user123。"""
-    if USERS_FILE.exists():
-        return
-    now = datetime.now(timezone.utc).isoformat()
-    users = {
-        "admin": {
-            "username": "admin",
-            "password": _hash_pw("admin123"),
-            "role": "admin",
-            "created_at": now,
-        },
-        "user": {
-            "username": "user",
-            "password": _hash_pw("user123"),
-            "role": "user",
-            "created_at": now,
-        },
-    }
-    _save_users(users)
-
-
-def _user_public(username: str) -> dict | None:
-    users = _load_users()
-    u = users.get(username)
-    if not u:
-        return None
-    return {
-        "username": u["username"],
-        "role": u.get("role", "user"),
-        "created_at": u.get("created_at"),
-    }
+class _RegisterModelRequest(BaseModel):
+    version: str
+    model_name: str
+    ckpt_path: str
+    config_path: str = ""
+    metrics: Optional[dict] = None
 
 
 def _current_user(sid: str | None) -> dict | None:
-    if not sid or sid not in SESSIONS or SESSIONS_EXPIRE.get(sid, 0) < time.time():
-        if sid and sid in SESSIONS:
-            SESSIONS.pop(sid, None)
-            SESSIONS_EXPIRE.pop(sid, None)
+    if not sid:
         return None
-    return _user_public(SESSIONS[sid])
+    return db.get_session_user(sid)
 
 
-def _new_sid(username: str) -> str:
-    sid = secrets.token_urlsafe(32)
-    SESSIONS[sid] = username
-    SESSIONS_EXPIRE[sid] = time.time() + AUTH_TTL_SEC
-    return sid
+def _require_user(sid: str | None) -> dict:
+    user = _current_user(sid)
+    if user is None:
+        raise HTTPException(401, "未登录或登录已过期")
+    return user
 
 
-def _cleanup_expired() -> None:
-    now = time.time()
-    dead = [sid for sid, exp in SESSIONS_EXPIRE.items() if exp < now]
-    for sid in dead:
-        SESSIONS.pop(sid, None)
-        SESSIONS_EXPIRE.pop(sid, None)
+def _require_admin(sid: str | None) -> dict:
+    user = _require_user(sid)
+    if user.get("role") != "admin":
+        raise HTTPException(403, "需要管理员权限")
+    return user
 
 
-_seed_users()
+def _save_upload(raw: bytes, filename: str) -> dict:
+    """保存上传图片到统一数据层，返回 {duplicate, image}。
+
+    优先挂到 plantvillage-v1 数据集；若该数据集尚未导入（本机未跑 import），
+    退化为只落盘不挂数据集，保证预测接口在任何环境都不崩。
+    """
+    try:
+        return db.save_image_bytes(raw, filename, class_name=None,
+                                   label_source="人工标注",
+                                   dataset_name=db.DEFAULT_DATASET)
+    except ValueError:
+        return db.save_image_bytes(raw, filename, class_name=None,
+                                   label_source="人工标注",
+                                   dataset_name=None)
 
 
 def init_model(ckpt: str, config_path: str, device_name: str | None, reject_threshold: float) -> None:
@@ -208,6 +170,7 @@ def init_model(ckpt: str, config_path: str, device_name: str | None, reject_thre
             "params_m": count_parameters(model) / 1e6,
             "device": device,
             "ckpt": str(ckpt_path),
+            "config_path": config_path,
             "cam": GradCAM(model),
             "mean": dcfg.get("mean") or DEFAULT_MEAN,
             "std": dcfg.get("std") or DEFAULT_STD,
@@ -303,6 +266,7 @@ def create_app(static_dir: Path) -> FastAPI:
                 for c in STATE["classes"]
             ],
             "reject_threshold": STATE["reject_threshold"],
+            "active_model": db.get_active_model(),
         }
 
     @app.get("/api/site-data")
@@ -310,10 +274,11 @@ def create_app(static_dir: Path) -> FastAPI:
         path = ROOT / "web" / "data" / "site_data.json"
         if not path.exists():
             raise HTTPException(500, "site_data.json 不存在，请先运行 python scripts/build_web_data.py")
-        return JSONResponse(__import__("json").loads(path.read_text(encoding="utf-8")))
+        return JSONResponse(json.loads(path.read_text(encoding="utf-8")))
 
     @app.post("/api/predict")
-    async def predict(file: UploadFile = File(...)) -> dict:
+    async def predict(file: UploadFile = File(...),
+                      tg_sid: Optional[str] = Cookie(default=None)) -> dict:
         raw = await file.read()
         if not raw:
             raise HTTPException(400, "空文件")
@@ -325,56 +290,184 @@ def create_app(static_dir: Path) -> FastAPI:
             raise HTTPException(400, "无法解析图片，请上传 JPG / PNG 格式")
         if min(image.size) < 32:
             raise HTTPException(400, "图片尺寸过小，至少 32×32")
-        return build_payload(file.filename or "upload.jpg", image)
+
+        payload = build_payload(file.filename or "upload.jpg", image)
+        payload["prediction_id"] = None
+
+        # 登录用户：图片判重落库 + 写预测历史；未登录保持原行为（不写库）
+        user = _current_user(tg_sid)
+        if user is not None:
+            saved = _save_upload(raw, file.filename or "upload.jpg")
+            img = saved["image"]
+            active = db.get_active_model()
+            pred = db.add_prediction(
+                user["id"],
+                top1_class=payload["top1"]["class_name"],
+                top1_prob=payload["top1"]["prob"],
+                top3=payload["top3"],
+                filename=file.filename or "upload.jpg",
+                image_id=img["id"],
+                sha256=img["sha256"],
+                model_version=active["version"] if active else None,
+                model_name=STATE["model_name"],
+                inference_ms=payload["inference_ms"],
+            )
+            payload["prediction_id"] = pred["id"]
+        return payload
+
+    # ---------------------------------------------------------------- 图片访问（盲标 / 复审用）
+
+    @app.get("/api/images/{image_id}/file")
+    def image_file(image_id: int, tg_sid: Optional[str] = Cookie(default=None)) -> FileResponse:
+        _require_user(tg_sid)
+        path = db.get_image_path(image_id)
+        if path is None or not Path(path).exists():
+            raise HTTPException(404, "图片不存在")
+        return FileResponse(path)
 
     # ---------------------------------------------------------------- Auth
 
     @app.post("/api/auth/register")
-    def auth_register(body: _AuthRequest) -> dict:
-        if body.username.lower() in ("admin", "user"):
-            raise HTTPException(400, "该用户名已被占用")
-        users = _load_users()
-        if body.username in users:
-            raise HTTPException(400, "该用户名已被占用")
-        users[body.username] = {
-            "username": body.username,
-            "password": _hash_pw(body.password),
-            "role": "user",  # 新注册一律普通用户
-            "created_at": datetime.now(timezone.utc).isoformat(),
-        }
-        _save_users(users)
-        sid = _new_sid(body.username)
-        resp = JSONResponse({"ok": True, "user": _user_public(body.username)})
+    def auth_register(body: _AuthRequest) -> JSONResponse:
+        try:
+            user = db.create_user(body.username, body.password, role="user")
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        sid = db.create_session(user["id"], ttl_seconds=AUTH_TTL_SEC)
+        resp = JSONResponse({"ok": True, "user": user})
         resp.set_cookie(AUTH_COOKIE, sid, httponly=True, samesite="lax",
                         max_age=AUTH_TTL_SEC, path="/")
         return resp
 
     @app.post("/api/auth/login")
     def auth_login(body: _AuthRequest) -> JSONResponse:
-        users = _load_users()
-        u = users.get(body.username)
-        if not u or not _verify_pw(body.password, u.get("password", "")):
+        u = db.get_user_with_password(body.username)
+        if not u or not db.verify_password(body.password, u.get("password", "")):
             raise HTTPException(401, "用户名或密码错误")
-        sid = _new_sid(body.username)
-        resp = JSONResponse({"ok": True, "user": _user_public(body.username)})
+        sid = db.create_session(u["id"], ttl_seconds=AUTH_TTL_SEC)
+        resp = JSONResponse({"ok": True, "user": db.get_user(body.username)})
         resp.set_cookie(AUTH_COOKIE, sid, httponly=True, samesite="lax",
                         max_age=AUTH_TTL_SEC, path="/")
         return resp
 
     @app.post("/api/auth/logout")
     def auth_logout(tg_sid: Optional[str] = Cookie(default=None)) -> JSONResponse:
-        if tg_sid and tg_sid in SESSIONS:
-            SESSIONS.pop(tg_sid, None)
-            SESSIONS_EXPIRE.pop(tg_sid, None)
+        if tg_sid:
+            db.delete_session(tg_sid)
         resp = JSONResponse({"ok": True})
         resp.delete_cookie(AUTH_COOKIE, path="/")
         return resp
 
     @app.get("/api/auth/me")
     def auth_me(tg_sid: Optional[str] = Cookie(default=None)) -> dict:
-        _cleanup_expired()
-        user = _current_user(tg_sid)
-        return {"user": user}
+        db.cleanup_sessions()
+        return {"user": _current_user(tg_sid)}
+
+    # ---------------------------------------------------------------- 预测历史（user_id 隔离）
+
+    @app.get("/api/predictions")
+    def predictions_list(tg_sid: Optional[str] = Cookie(default=None),
+                         limit: int = 20, offset: int = 0) -> dict:
+        user = _require_user(tg_sid)
+        return {"items": db.list_predictions(user["id"], limit=limit, offset=offset)}
+
+    @app.get("/api/predictions/{prediction_id}")
+    def prediction_get(prediction_id: int,
+                       tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        user = _require_user(tg_sid)
+        item = db.get_prediction(prediction_id, user_id=user["id"])
+        if item is None:
+            raise HTTPException(404, "预测记录不存在")
+        return item
+
+    @app.delete("/api/predictions/{prediction_id}")
+    def prediction_delete(prediction_id: int,
+                          tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        user = _require_user(tg_sid)
+        ok = db.delete_prediction(prediction_id, user["id"])
+        if not ok:
+            raise HTTPException(404, "预测记录不存在")
+        return {"ok": True}
+
+    # ---------------------------------------------------------------- 模型登记与启停（管理员）
+
+    @app.get("/api/models")
+    def models_list() -> dict:
+        # 只读模型列表公开（C 的模型页可能免登录访问）；登记 / 启停仅管理员
+        return {"items": db.list_models(), "active": db.get_active_model()}
+
+    @app.post("/api/models")
+    def model_register(body: _RegisterModelRequest,
+                       tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        _require_admin(tg_sid)
+        try:
+            return db.register_model(body.version, body.model_name, body.ckpt_path,
+                                     config_path=body.config_path, metrics=body.metrics)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.post("/api/models/{version}/activate")
+    def model_activate(version: str, tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        _require_admin(tg_sid)
+        try:
+            return db.activate_model(version)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    # ---------------------------------------------------------------- 盲标 / 复审 / 统计 / 导出
+
+    @app.get("/api/annotations/next")
+    def annotations_next(tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        _require_user(tg_sid)
+        task = db.next_blind_task()
+        if task is None:
+            return {"task": None}
+        # 契约：只含 task_id / image_id / image_url，绝不回传 original_label
+        return {"task": task}
+
+    @app.post("/api/annotations")
+    def annotations_submit(body: _AnnotateRequest,
+                           tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        user = _require_user(tg_sid)
+        try:
+            return db.submit_annotation(body.task_id, body.label, note=body.note,
+                                        annotator=user["username"])
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.get("/api/annotations/conflicts")
+    def annotations_conflicts(tg_sid: Optional[str] = Cookie(default=None),
+                              limit: int = 200) -> dict:
+        _require_admin(tg_sid)
+        return {"items": db.list_conflicts(limit=limit)}
+
+    @app.post("/api/annotations/{task_id}/review")
+    def annotations_review(task_id: int, body: _ReviewRequest,
+                           tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        admin = _require_admin(tg_sid)
+        try:
+            return db.review_annotation(task_id, body.final_label,
+                                        reviewer=admin["username"], note=body.note)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.get("/api/annotations/stats")
+    def annotations_stats(tg_sid: Optional[str] = Cookie(default=None),
+                          dataset_name: str = db.DEFAULT_DATASET) -> dict:
+        _require_user(tg_sid)
+        try:
+            return db.annotation_stats(dataset_name=dataset_name)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.post("/api/export")
+    def dataset_export(body: _ExportRequest,
+                       tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        _require_admin(tg_sid)
+        try:
+            return db.export_dataset(body.version_name, base_dataset=body.base_dataset)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
 
     @app.get("/")
     def index() -> FileResponse:
@@ -382,6 +475,27 @@ def create_app(static_dir: Path) -> FastAPI:
 
     app.mount("/", StaticFiles(directory=str(static_dir), html=True), name="static")
     return app
+
+
+def _bootstrap_data() -> None:
+    """启动时初始化数据层：建表 → 迁移旧 users.json → 登记当前加载模型。"""
+    info = db.init_db(seed_defaults=True)
+    db.migrate_users_json()  # 幂等：已存在的账号跳过
+    # 把当前加载的模型登记进 model_versions（默认不重复登记），并激活，供预测历史关联
+    try:
+        db.register_model(
+            version="default",
+            model_name=STATE["model_name"],
+            ckpt_path=STATE["ckpt"],
+            config_path=STATE.get("config_path", ""),
+        )
+    except ValueError:
+        pass  # 已存在则跳过登记
+    try:
+        db.activate_model("default")
+    except ValueError:
+        pass
+    print(f"数据层就绪：{info['db']}（seeded_users={info['seeded_users']}）")
 
 
 def main() -> int:
@@ -399,6 +513,8 @@ def main() -> int:
     from matplotlib import colormaps
 
     STATE["cmap"] = colormaps["jet"]
+
+    _bootstrap_data()
 
     static_dir = ROOT / "web" / "static"
     app = create_app(static_dir)
