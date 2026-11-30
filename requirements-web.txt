@@ -1,0 +1,18 @@
+# Web 服务运行依赖（D 岗维护）
+#
+# 只装这些就能跑 web/server.py；训练相关依赖见 requirements.txt。
+#   安装：pip install -r requirements-web.txt
+#
+# 注意：torch 在 Windows 上装 CPU 版体积更小，需要 GPU 版时单独换源安装。
+
+fastapi>=0.110
+uvicorn>=0.27
+python-multipart>=0.0.9
+
+numpy
+pillow
+pyyaml
+matplotlib
+
+torch>=2.2
+torchvision>=0.17
