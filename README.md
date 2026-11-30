@@ -166,7 +166,7 @@ python -m src.train --config configs/base.yaml --set train.epochs=5 model.name=m
 
 | | 负责 | 已交付 / 待交付 |
 |---|---|---|
-| **A** | 数据与基建 | ✅ `splits`、`dedupe`、`corruptions`、`dataset`、`transforms`、`metrics`、`table`、仓库骨架、`configs/e0_resnet18_ft.yaml` |
+| **A** | 数据与基建 | ✅ `splits`、`dedupe`、`corruptions`、`dataset`、`transforms`、`metrics`、`table`、仓库骨架、`configs/e0_resnet18_ft.yaml`、SQLite 数据层 `web/db.py`（接口见 `web/db_contract.md`） |
 | **B** | 模型与训练 | ✅ `src/models/cnn.py`、`build.py`、`src/train.py`、`src/eval.py` |
 | **C** | MobileNet + 可解释 + Demo | ✅ `mobilenet_v3_small`、Grad-CAM、`app.py`、`report/interpretability.md` |
 | **D** | 实验编排与分析 | ✅ E2/E3/E4 结果、`results.md`、引言/方法/结论/参考文献、图表与汇总脚本 |
