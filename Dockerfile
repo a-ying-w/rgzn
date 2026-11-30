@@ -4,8 +4,8 @@
 #   docker build -t tomato-guard .
 #
 # 运行（权重不打进镜像，用挂载方式提供）：
-#   docker run --rm -p 8000:8000 ^
-#     -v "%cd%\runs:/app/runs:ro" tomato-guard
+#   docker run --rm -p 8000:8000 -v "${PWD}\runs:/app/runs:ro" tomato-guard
+#   注意：PowerShell 用反引号续行，cmd 才用 ^，写成一行最省事
 #
 # 权重文件获取见 README 部署章节或 GitHub Release v1.0-e1b。
 # 镜像内不包含任何 *.pth，缺少挂载时容器会直接报「找不到权重」。
