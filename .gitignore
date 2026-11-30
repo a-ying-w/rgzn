@@ -19,5 +19,13 @@ dist/
 *.pt
 *.ckpt
 
+# 本地数据库（SQLite 及其日志文件不入库，schema 与迁移脚本另行入库）
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
 # Trae 临时文件
 .trae-html-share-packages/
