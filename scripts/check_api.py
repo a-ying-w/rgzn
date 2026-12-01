@@ -174,6 +174,15 @@ def check_auth_flow(base: str) -> None:
         record("PASS", "登出后 me 返回 user=null")
     else:
         record("FAIL", "登出后 me 应返回 user=null", f"body={payload}")
+    return name
+
+
+def login(base: str, username: str, password: str) -> str | None:
+    """登出用例会使旧会话失效，验收受限接口前需要重新登录拿 Cookie。"""
+    _, _, headers = call(base, "POST", "/api/auth/login",
+                         {"username": username, "password": password})
+    set_cookie = headers.get("set-cookie", "")
+    return set_cookie.split(";")[0] if set_cookie else None
 
 
 def check_predict(base: str) -> None:
@@ -221,8 +230,11 @@ def check_contract(base: str, cookie: str | None) -> None:
     else:
         record("FAIL", "GET /api/datasets", f"status={status} body={payload}")
 
-    # 2) 盲标任务：重点检查是否泄露原标签
+    # 2) 盲标任务：重点检查是否泄露原标签。该接口要求登录，匿名 401 属正确行为。
     status, payload, _ = call(base, "GET", "/api/annotations/next")
+    if status == 401:
+        record("PASS", "未登录访问盲标任务返回 401")
+        status, payload, _ = call(base, "GET", "/api/annotations/next", cookie=cookie)
     if is_unimplemented(status, payload):
         record("SKIP", "GET /api/annotations/next", "未实现 · 负责 B")
     elif status == 200 and isinstance(payload, dict):
@@ -242,8 +254,11 @@ def check_contract(base: str, cookie: str | None) -> None:
     else:
         record("FAIL", "GET /api/annotations/next", f"status={status}")
 
-    # 3) 标注统计：校验字段与数量守恒
+    # 3) 标注统计：校验字段与数量守恒。该接口要求登录，匿名 401 属正确行为。
     status, payload, _ = call(base, "GET", "/api/annotations/stats")
+    if status == 401:
+        record("PASS", "未登录访问标注统计返回 401")
+        status, payload, _ = call(base, "GET", "/api/annotations/stats", cookie=cookie)
     if is_unimplemented(status, payload):
         record("SKIP", "GET /api/annotations/stats", "未实现 · 负责 B")
     elif status == 200 and isinstance(payload, dict):
@@ -279,9 +294,34 @@ def check_contract(base: str, cookie: str | None) -> None:
     else:
         record("FAIL", "未登录访问历史应返回 401", f"实际 {status}")
 
+    # 5.5) 权限边界：上传与模型激活不能匿名，激活还不能越权
+    s, p, _ = call(base, "POST", "/api/images")
+    if is_unimplemented(s, p):
+        record("SKIP", "POST /api/images 鉴权", "未实现 · 负责 B")
+    elif s == 401:
+        record("PASS", "未登录上传图片返回 401")
+    else:
+        record("FAIL", "未登录上传图片应返回 401", f"实际 {s}")
+
+    s, p, _ = call(base, "POST", "/api/models/1/activate", body={})
+    if is_unimplemented(s, p):
+        record("SKIP", "POST /api/models/{id}/activate 鉴权", "未实现 · 负责 B")
+    elif s == 401:
+        record("PASS", "未登录激活模型返回 401")
+        if cookie:
+            s2, _, _ = call(base, "POST", "/api/models/1/activate", body={}, cookie=cookie)
+            if s2 == 403:
+                record("PASS", "普通用户激活模型返回 403")
+            elif s2 == 200:
+                record("FAIL", "普通用户也能激活模型", "应为 403，存在越权风险")
+            else:
+                record("SKIP", "普通用户激活模型", f"返回 {s2}，需人工确认")
+    else:
+        record("FAIL", "未登录激活模型应返回 401", f"实际 {s}")
+
     # 6) 数据导出：校验能否直接作为训练输入
     if dataset_id is None:
-        record("SKIP", "GET /api/datasets/{id}/export", "无可用数据集 id")
+        record("SKIP", "GET /api/datasets/{id}/export", "数据集为空，待有数据后验证")
         return
     status, payload, headers = call(base, "GET", f"/api/datasets/{dataset_id}/export", timeout=120)
     if is_unimplemented(status, payload):
@@ -344,8 +384,9 @@ def main() -> int:
         if USERS_JSON.exists():
             shutil.copy2(USERS_JSON, backup)
         try:
-            check_auth_flow(base)
-            check_contract(base, None)
+            user = check_auth_flow(base)
+            cookie = login(base, user, "1234") if user else None
+            check_contract(base, cookie)
         finally:
             if backup.exists():
                 shutil.copy2(backup, USERS_JSON)

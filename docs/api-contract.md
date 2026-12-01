@@ -26,6 +26,27 @@
 
 标注专用取值（**不是训练类别**）：`invalid`（无效图片）、`uncertain`（无法确定）。
 
+### 权限要求
+
+| 接口 | 匿名 | 登录用户 | 管理员 |
+|---|---|---|---|
+| `GET /api/datasets` | 允许 | 允许 | 允许 |
+| `GET /api/models` | 允许 | 允许 | 允许 |
+| `GET /api/annotations/next` | 401 | 允许 | 允许 |
+| `GET /api/annotations/stats` | 401 | 允许 | 允许 |
+| `POST /api/annotations` | 401 | 允许 | 允许 |
+| `GET /api/annotations/conflicts` | 401 | 允许 | 允许 |
+| `POST /api/annotations/{id}/review` | 401 | 允许 | 允许 |
+| `POST /api/images` | **401（必须登录）** | 允许 | 允许 |
+| `GET /api/history` | 401 | 仅本人 | 仅本人 |
+| `DELETE /api/history/{id}` | 401 | 仅本人，他人 403 | 仅本人 |
+| `POST /api/models` | 401 | 403 | 允许 |
+| `POST /api/models/{id}/activate` | 401 | 403 | 允许 |
+
+上传必须登录的理由：采集人需要可追溯，匿名上传会让 `images` 表出现无法归属的记录。
+
+> 实测记录：PR #16 分支（0740b4d）上 `POST /api/images` 匿名返回 200 并成功落库，与本条不符，已在 PR 评论中提出，待 B 修正。其余权限项实测符合本表。
+
 ---
 
 ## 2. GET /api/annotations/stats
