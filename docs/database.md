@@ -225,7 +225,25 @@ Docker 部署时，`web/data/` 必须作为卷挂载，否则容器重建后数�
 |---|---|---|
 | `annotation_stats` 的 `by_class` 明细 | 返回空数组 | 前端分类图表无数据 |
 | `invalid` / `uncertain` 分类计数 | 返回 0 | 统计页这两项恒为 0 |
-| `export_dataset` 未剔除 pending / conflict | 会导出未确定样本 | 脏数据可能进训练集 |
+| `export_dataset` 未剔除 conflict | 实测 10 张未复审冲突图全部被导出 | 争议标签可能进训练集 |
 | `model_versions` 无 `params_m` 字段 | 接口返回 null | 模型列表参数量显示为空 |
 
 以上四项在验收清单中单独跟踪，不计入 B 的问题。
+
+**已实测正确的部分**：复审判定 invalid 的 5 张图全部被剔除（`excluded=5`）；复审改标的 5 张图导出时全部使用 `final_label`（`corrected=5`）。导出功能主体可用，只差 conflict 过滤一项。
+
+---
+
+## 7. 数据量口径（实测）
+
+| 口径 | 数值 | 说明 |
+|---|---|---|
+| `data/splits/*.csv` 总行数 | 9350 | train 6544 + val 1403 + test 1403 |
+| 导入后 `images` 表记录数 | **9336** | 有 14 张图片内容重复，按 sha256 去重 |
+| 去重后各 split | train 6536 / val 1397 / test 1403 | 重复集中在 train 与 val |
+
+导入结果原文：`rows: 9350, inserted: 9336, duplicates: 14, missing: 0`。
+
+报告里两个数字都可以用，但必须说明口径：**"划分文件 9350 条"与"去重后唯一图片 9336 张"**，不要混用导致对不上账。
+
+全量导入实测耗时约 54 秒（本机 CPU），无缺失文件。
