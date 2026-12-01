@@ -1,0 +1,26 @@
+# Web 运行关键依赖锁定（D 岗维护）
+#
+# 用途：复现本机已验证的运行环境。requirements-web.txt 给的是安装范围，
+#       本文件给的是实测通过的具体版本，出现兼容性问题时以此为准。
+#
+# 实测环境：Windows 11 + Python 3.13.9，CPU 推理
+# 验证方式：python scripts/check_deploy.py 16/16 通过；python scripts/check_api.py 11 PASS
+#
+# 注意：
+#   1. 这不是 pip freeze 的全量快照，只锁定 Web 运行关键包，避免带入本机无关依赖。
+#   2. torch / torchvision 的 +cpu 后缀表示 CPU 构建，安装需指定 PyTorch 源：
+#        pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cpu
+#      有 GPU 的环境可改装对应 CUDA 构建，不影响接口行为。
+
+fastapi==0.163.2
+uvicorn==0.54.0
+starlette==0.52.1
+pydantic==2.12.3
+python-multipart==0.0.34
+numpy==2.3.5
+pillow==11.3.0
+matplotlib==3.10.6
+pandas==2.3.3
+pyyaml==6.0.3
+# torch==2.14.0+cpu
+# torchvision==0.29.0+cpu
