@@ -453,7 +453,10 @@ def create_app(static_dir: Path) -> FastAPI:
     async def images_upload(file: UploadFile = File(...),
                             source: Optional[str] = Form(default=None),
                             captured_at: Optional[str] = Form(default=None),
-                            note: Optional[str] = Form(default=None)) -> dict:
+                            note: Optional[str] = Form(default=None),
+                            tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        # 采集入口强制登录：匿名上传无归属人，会污染统计 / 导出 / 训练集（契约要求，匿名 401）
+        _require_user(tg_sid)
         raw = await file.read()
         if not raw:
             raise HTTPException(400, "空文件")
