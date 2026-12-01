@@ -13,6 +13,8 @@ A 不修改 `web/server.py` 的路由，B 按下面的签名接入即可。
 | 建表 | `python web/db.py init`（幂等） |
 | 导入预标注 | `python web/db.py import`（幂等，按 SHA-256 去重） |
 | 盲标任务 | `python web/db.py blind --per-class 30`（默认每类 30、共 180，幂等） |
+| 槽位分配 | `python web/db.py assign`（按任务顺序轮转 A/B/C/D，幂等；`init` 也会自动补齐） |
+| 建表 SQL | `python web/db.py schema`（输出 CREATE TABLE 全文，供 ER 图/文档引用） |
 
 当前状态：`plantvillage-v1` 已导入 **9336** 条图片（9350 行中 14 行为字节级完全重复，按 SHA-256 去重），
 已创建 **180** 条盲标任务；`users` 表已有 `admin/admin123`、`user/user123`。
@@ -26,7 +28,7 @@ A 不修改 `web/server.py` 的路由，B 按下面的签名接入即可。
 | `datasets` | 数据版本 | `name` 唯一，`parent_id` 指向来源版本 |
 | `images` | 图片元数据 | `sha256` 唯一且长度 64；`label_source in (PlantVillage预标注, 人工标注)`；`split in (train,val,test,new)` |
 | `dataset_images` | 数据集 ↔ 图片 | 主键 `(dataset_id, image_id)`，保留 `split/class_name/group_id` |
-| `annotations` | 盲标任务与复审 | `(dataset_id, image_id)` 唯一；`status in (pending,passed,conflict,reviewed)`；`label/final_label` 允许六个训练类别或 `invalid`/`uncertain` |
+| `annotations` | 盲标任务与复审 | `(dataset_id, image_id)` 唯一；`assignee in (A,B,C,D,空)`；`status in (pending,passed,conflict,reviewed)`；`label/final_label` 允许六个训练类别或 `invalid`/`uncertain` |
 | `model_versions` | 模型登记 | `version` 唯一；`is_active=1` 唯一（部分索引） |
 | `predictions` | 预测历史 | `user_id` 外键；`model_version` 外键指向 `model_versions.version` |
 
@@ -73,7 +75,7 @@ list_datasets(*, db_path=None) -> list[dict]
 
 ```python
 create_blind_tasks(dataset_name="plantvillage-v1", per_class=30, seed=42, *, db_path=None) -> dict
-next_blind_task(dataset_name="plantvillage-v1", *, db_path=None) -> dict | None
+next_blind_task(dataset_name="plantvillage-v1", *, assignee=None, db_path=None) -> dict | None
 submit_annotation(task_id, label, note="", annotator=None, *, db_path=None) -> dict
 list_conflicts(dataset_name="plantvillage-v1", limit=200, *, db_path=None) -> list[dict]
 review_annotation(task_id, final_label, reviewer=None, note="", *, db_path=None) -> dict
@@ -85,10 +87,13 @@ export_dataset(version_name, base_dataset="plantvillage-v1", *, out_root=None, d
 
 - `next_blind_task` 只返回三个字段，**不含原标签**：
   `{"task_id": 1, "image_id": 457, "image_url": "/api/images/457/file"}`
+  `assignee` 可选传 `A/B/C/D`，只取该槽位任务；不传保持全局取，兼容 B 现有实现。
+- `create_blind_tasks` 返回额外包含 `by_slot`（每槽位任务数，默认各 45）。
 - `submit_annotation` 返回 `{task_id, image_id, status, submitted_at}`，`status` 为 `passed` 或 `conflict`，不回传原标签。
 - `list_conflicts` 是管理员视图，含 `original_label / label / note / annotator_name / rel_path / image_url`。
 - `annotation_stats` 返回：
-  `dataset, total_images, prelabeled, blind_done, matched, conflict_pending, reviewed, corrected, pending, agreement_rate`
+  `dataset, total_images, prelabeled, blind_done, matched, conflict_pending, reviewed, corrected, pending, agreement_rate, by_slot`
+  其中 `by_slot` 为 `[{assignee,total,submitted,pending,matched,conflicts,reviewed}]`。
 - `export_dataset` 产出 `<out_root>/<version>/{train,val,test}.csv`（仅 `path,class_name,group_id`）与 `meta.json`；
   应用复审后的 `final_label`，剔除 `invalid/uncertain`；**不覆盖 `data/splits`**；默认 `out_root=data/exports`。
 
@@ -128,3 +133,11 @@ delete_prediction(prediction_id, user_id, *, db_path=None) -> bool
 
 - 参数/状态错误统一抛 `ValueError`，B 转成 FastAPI `HTTPException(status_code=400, detail=str(e))`；
   资源不存在转 404；无权限转 403，保持 `detail` 字段不变。
+
+## 7. 对 B 四个确认点的答复
+
+1. **盲标槽位过滤**：已加 `annotations.assignee` 与 `next_blind_task(..., assignee="A")`；默认不传仍全局取，现有实现不用改。
+   现有 180 条已按任务顺序轮转为 A/B/C/D 各 45 条，可用 `python web/db.py assign` 补齐、`stats.by_slot` 核对。
+2. **`/api/predict` 可选登录**：同意。未登录不写历史，登录才写 `predictions`。
+3. **`/api/export` 仅管理员**：同意，导出走 `export_dataset`。
+4. **`users.json` 迁移在启动时自动触发**：同意，`migrate_users_json` 幂等，重复调用无副作用。
