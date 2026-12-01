@@ -31,6 +31,7 @@
 | 接口 | 匿名 | 登录用户 | 管理员 |
 |---|---|---|---|
 | `GET /api/datasets` | 允许 | 允许 | 允许 |
+| `GET /api/datasets/{id}/export` | 401 | 403 | 允许 |
 | `GET /api/models` | 允许 | 允许 | 允许 |
 | `GET /api/annotations/next` | 401 | 允许 | 允许 |
 | `GET /api/annotations/stats` | 401 | 允许 | 允许 |
@@ -98,9 +99,13 @@
 
 前端注意：`by_class` 可能为空数组，要处理空态，不能默认有 6 项。
 
+A 在 PR #18 中新增 `by_slot` 字段，按 A/B/C/D 槽位返回各自任务数与完成数，用于核对四人分工进度。该字段为新增，前端读取前应判断是否存在。
+
 ---
 
 ## 3. GET /api/datasets/{id}/export
+
+**仅管理员可用**：匿名 401，普通登录用户 403。导出会生成可供训练使用的数据版本，不应开放给普通用户。
 
 导出一个数据版本，**必须能直接作为训练输入**。
 
@@ -190,6 +195,14 @@ path,class_name,group_id
 重复图片返回 `duplicated: true` 并附已存在的 `image_id`，不重复存储。
 
 ### 5.2 GET /api/annotations/next
+
+支持可选参数 `assignee`，用于按槽位取任务：
+
+```
+GET /api/annotations/next?assignee=D
+```
+
+不传 `assignee` 时保持全局取任务，原有行为不变。当前 180 条任务按 A/B/C/D 轮转分配，每槽位 45 张。
 
 ```json
 {"ok": true, "task": {"task_id": 7, "image_id": 101, "image_url": "/api/images/101/raw"}}
@@ -285,9 +298,37 @@ path,class_name,group_id
 
 启用接口仅管理员可用，返回 `{"ok": true, "active_id": 1}`。普通用户调用返回 403。
 
+### 5.8 POST /api/models（模型登记）
+
+模型登记走接口，**没有独立 CLI，也没有 `/train` 在线端点**。训练仍由脚本执行，产物通过本接口登记。
+
+仅管理员可用。请求体：
+
+```json
+{
+  "version": "e2c",
+  "model_name": "resnet18",
+  "ckpt_path": "runs/e2c_resnet18_ft_r100_s42/best.pth",
+  "config_path": "configs/e2c_resnet18_ft_r100_s42.yaml",
+  "metrics": {"test_acc": 0.9929, "macro_f1": 0.9913}
+}
+```
+
+服务启动时会自动登记当前加载的模型并激活为 `default`（见 `web/server.py` 的 `_bootstrap_data`）。
+
+数据库用部分唯一索引保证全表只有一个 `is_active = 1`，见 `docs/database.md` 第 3.2 节。
+
 ---
 
-## 6. 开发用假数据的边界
+## 6. 状态枚举以数据库为准
+
+`annotations.status` 的实际取值为 `pending` / `passed` / `conflict` / `reviewed`，详见 `docs/database.md` 第 4 节。
+
+本文早期草稿出现过的 `agreed` / `approved` 不再作为状态名使用：`agreed` 仅作为统计字段名，对应 `status='passed'` 的计数。前端展示用中文文案，不要直接暴露枚举名。
+
+---
+
+## 7. 开发用假数据的边界
 
 前端并行开发可以用假数据，但必须守三条：
 

@@ -60,6 +60,15 @@ pip install -r requirements-web.txt
 #    http://127.0.0.1:8000
 ```
 
+数据库在服务启动时会自动初始化，并把旧的 `web/data/users.json` 账号迁移进来（幂等，重复启动不会重复迁移）。需要手动建库时：
+
+```powershell
+python web/db.py init      # 建库建表
+python web/db.py schema    # 查看建表 SQL
+```
+
+库文件在 `web/data/tomato.db`，上传图片在 `web/data/uploads/`，两者都已被 `.gitignore` 忽略。表结构见 `docs/database.md`。
+
 `start.ps1` 会依次检查 Python、权重、依赖，缺什么直接报缺什么，不会让你看到一个看不懂的报错。
 
 不想用脚本，等价命令：
@@ -141,14 +150,16 @@ docker build -t tomato-guard .
 docker run --rm -p 8000:8000 -v "${PWD}\runs:/app/runs:ro" tomato-guard
 ```
 
-数据库接入后需要再加一个挂载（路径待 A 定稿后更新本节）：
+数据库和上传图片必须挂载出来，否则容器重建后数据全丢：
 
 ```powershell
 docker run --rm -p 8000:8000 `
   -v "${PWD}\runs:/app/runs:ro" `
-  -v "${PWD}\data:/app/data" `
+  -v "${PWD}\web\data:/app/web/data" `
   tomato-guard
 ```
+
+`web/data/` 里同时放着 `tomato.db` 和 `uploads/`，挂一个目录即可覆盖两者。
 
 ### 5.3 验证
 
@@ -242,11 +253,11 @@ python scripts/build_web_data.py
 | 项目 | 状态 | 说明 |
 |---|---|---|
 | Docker 实际构建 | 未验证 | 开发机无 Docker，需在有 Docker 的环境补一次 |
-| 数据库接入 | 未接入 | 目前用户存 `web/data/users.json`，会话在内存，重启后需重新登录 |
-| 标注相关接口 | 开发中 | A、B 完成后补齐第 6 节 |
-| 上传图片目录 | 待定 | A 定稿后补进 `.gitignore` 与 Docker 挂载 |
+| 数据库接入 | 已接入 | A 的 `web/db.py` 已进 main，8 张表，详见 `docs/database.md` |
+| 标注相关接口 | 已实现待合入 | B 的 PR #16，D 回归 20 项通过，1 项鉴权待修 |
+| 上传图片目录 | 已确定 | `web/data/uploads/`，`.gitignore` 已忽略 |
 
-以上四项在报告里按现状写，不要写成已完成。
+以上各项在报告里按实际进度写，Docker 构建一项不得写成已验证。
 
 ---
 
@@ -258,6 +269,9 @@ python scripts/build_web_data.py
 | `runs/<实验名>/metrics.json` | 训练指标 | 否 |
 | `web/static/` | 前端页面 | 是 |
 | `web/data/site_data.json` | 前端展示数据（脚本生成） | 是 |
-| `web/data/users.json` | 账号（当前实现） | 是 |
+| `web/data/users.json` | 旧账号文件，启动时自动迁移到 SQLite | 是 |
+| `web/data/tomato.db` | SQLite 数据库 | 否 |
+| `web/data/uploads/` | 上传图片 | 否 |
+| `data/exports/<版本>/` | 标注数据导出结果 | 视需要，通常否 |
 | `data/splits/*.csv` | 数据划分，冻结只读 | 是 |
 | `results/results.csv` | 实验结果长表 | 是 |
