@@ -95,7 +95,8 @@ export_dataset(version_name, base_dataset="plantvillage-v1", *, out_root=None, d
   `dataset, total_images, prelabeled, blind_done, matched, conflict_pending, reviewed, corrected, pending, agreement_rate, by_slot`
   其中 `by_slot` 为 `[{assignee,total,submitted,pending,matched,conflicts,reviewed}]`。
 - `export_dataset` 产出 `<out_root>/<version>/{train,val,test}.csv`（仅 `path,class_name,group_id`）与 `meta.json`；
-  应用复审后的 `final_label`，剔除 `invalid/uncertain`；**不覆盖 `data/splits`**；默认 `out_root=data/exports`。
+  应用复审后的 `final_label`，剔除 `invalid/uncertain`；**未复审的 `conflict` 不导出**（计入 `meta.excluded_unreviewed_conflict`）；
+  `pending` 与未标注图片按原标签正常导出；**不覆盖 `data/splits`**；默认 `out_root=data/exports`。
 
 ### 模型 / 预测
 

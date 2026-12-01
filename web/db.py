@@ -845,7 +845,8 @@ def export_dataset(version_name: str, base_dataset: str = DEFAULT_DATASET, *,
     """把 base_dataset 导出一份新数据版本（含复审修正），不覆盖 data/splits。
 
     产出 <out_root>/<version_name>/{train,val,test}.csv（path,class_name,group_id）
-    与 meta.json；同时登记 datasets 记录。最终标签为 invalid / uncertain 的图片会被剔除。
+    与 meta.json；同时登记 datasets 记录。最终标签为 invalid / uncertain 的图片会被剔除，
+    未复审的 conflict 不导出（pending 按原标签正常导出）。
     """
     if not version_name.strip():
         raise ValueError("version_name 不能为空")
@@ -866,8 +867,11 @@ def export_dataset(version_name: str, base_dataset: str = DEFAULT_DATASET, *,
         ))
 
     by_split: dict[str, list[dict[str, str]]] = {"train": [], "val": [], "test": []}
-    excluded = corrected = 0
+    excluded = corrected = unreviewed = 0
     for r in rows:
+        if r["ann_status"] == "conflict":
+            unreviewed += 1
+            continue
         label = r["class_name"]
         if r["ann_status"] == "reviewed" and r["final_label"]:
             if r["final_label"] in EXTRA_LABELS:
@@ -896,6 +900,7 @@ def export_dataset(version_name: str, base_dataset: str = DEFAULT_DATASET, *,
         "n_images": sum(len(v) for v in by_split.values()),
         "split_sizes": {k: len(v) for k, v in by_split.items()},
         "excluded": excluded,
+        "excluded_unreviewed_conflict": unreviewed,
         "corrected": corrected,
         "sha256": shas,
     }
