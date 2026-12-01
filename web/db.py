@@ -15,6 +15,8 @@ dataset_images / annotations / predictions / model_versions。
     python web/db.py init                 # 建表 + 默认账号
     python web/db.py import               # 导入 data/splits 的 9350 张（SHA-256 去重）
     python web/db.py blind --per-class 30 # 每类抽 30 张，共 180 张盲标任务
+    python web/db.py assign               # 补齐盲标槽位（A/B/C/D 轮转）
+    python web/db.py schema               # 输出建表 SQL（供文档画 ER 图）
     python web/db.py stats                # 标注统计
     python web/db.py conflicts            # 待复审列表
     python web/db.py export --name pv-v2  # 导出新数据版本（不覆盖 data/splits）
@@ -125,6 +127,7 @@ CREATE TABLE IF NOT EXISTS annotations (
     image_id INTEGER NOT NULL REFERENCES images(id) ON DELETE CASCADE,
     dataset_id INTEGER NOT NULL REFERENCES datasets(id) ON DELETE CASCADE,
     task_no INTEGER NOT NULL DEFAULT 0,
+    assignee TEXT NOT NULL DEFAULT '',
     original_label TEXT NOT NULL,
     label TEXT CHECK(label IS NULL OR label IN
         ('Tomato___Bacterial_spot', 'Tomato___Early_blight', 'Tomato___Late_blight',
@@ -220,6 +223,41 @@ def _rows(rows: Any) -> list[dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
+SLOT_NAMES = ("A", "B", "C", "D")
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, ddl: str) -> bool:
+    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+    if column in cols:
+        return False
+    conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+    return True
+
+
+def _backfill_assignees_conn(conn: sqlite3.Connection, slots: tuple[str, ...] = SLOT_NAMES) -> int:
+    rows = conn.execute("SELECT id, assignee FROM annotations ORDER BY id").fetchall()
+    updated = 0
+    for idx, r in enumerate(rows):
+        if r["assignee"]:
+            continue
+        conn.execute("UPDATE annotations SET assignee = ? WHERE id = ?",
+                     (slots[idx % len(slots)], int(r["id"])))
+        updated += 1
+    return updated
+
+
+def backfill_assignees(slots: tuple[str, ...] = SLOT_NAMES, *, db_path=None) -> dict[str, Any]:
+    """给未分配的盲标任务补齐槽位：按任务顺序轮转 A/B/C/D（幂等）。"""
+    with connect(db_path) as conn:
+        _ensure_column(conn, "annotations", "assignee", "TEXT NOT NULL DEFAULT ''")
+        updated = _backfill_assignees_conn(conn, slots)
+        counts = {s: 0 for s in slots}
+        for r in conn.execute("SELECT assignee, COUNT(*) AS n FROM annotations GROUP BY assignee"):
+            if r["assignee"] in counts:
+                counts[r["assignee"]] = int(r["n"])
+    return {"updated": updated, "by_slot": counts}
+
+
 # ---------------------------------------------------------------- 建表 / 账号
 
 
@@ -227,6 +265,8 @@ def init_db(db_path: str | Path | None = None, seed_defaults: bool = True) -> di
     """建表（幂等）。seed_defaults=True 时写入 admin/admin123、user/user123。"""
     with connect(db_path) as conn:
         conn.executescript(SCHEMA)
+        migrated = _ensure_column(conn, "annotations", "assignee", "TEXT NOT NULL DEFAULT ''")
+        assigned = _backfill_assignees_conn(conn)
         created = 0
         if seed_defaults:
             if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
@@ -236,7 +276,8 @@ def init_db(db_path: str | Path | None = None, seed_defaults: bool = True) -> di
                         (name, hash_password(pwd), role, _now()),
                     )
                     created += 1
-        return {"ok": True, "db": str(_db_path(db_path)), "seeded_users": created}
+        return {"ok": True, "db": str(_db_path(db_path)), "seeded_users": created,
+                "migrated_assignee": migrated, "assigned_tasks": assigned}
 
 
 def hash_password(password: str, salt: bytes | None = None) -> str:
@@ -604,6 +645,7 @@ def create_blind_tasks(dataset_name: str = DEFAULT_DATASET, per_class: int = 30,
         if ds is None:
             raise ValueError(f"数据集 {dataset_name} 不存在，先运行 import")
         dataset_id = int(ds["id"])
+        attempt = 0
         for cls in CLASSES:
             ids = [int(r["image_id"]) for r in conn.execute(
                 "SELECT image_id FROM dataset_images WHERE dataset_id = ? AND class_name = ? ORDER BY image_id",
@@ -613,30 +655,46 @@ def create_blind_tasks(dataset_name: str = DEFAULT_DATASET, per_class: int = 30,
             for image_id in picked:
                 cur = conn.execute(
                     "INSERT OR IGNORE INTO annotations "
-                    "(image_id, dataset_id, original_label, status, created_at) "
-                    "VALUES (?, ?, ?, 'pending', ?)",
-                    (image_id, dataset_id, cls, _now()),
+                    "(image_id, dataset_id, original_label, assignee, status, created_at) "
+                    "VALUES (?, ?, ?, ?, 'pending', ?)",
+                    (image_id, dataset_id, cls, SLOT_NAMES[attempt % len(SLOT_NAMES)], _now()),
                 )
                 created += cur.rowcount
+                attempt += 1
+        _backfill_assignees_conn(conn)
         total = conn.execute(
             "SELECT COUNT(*) FROM annotations WHERE dataset_id = ?", (dataset_id,)
         ).fetchone()[0]
         pending = conn.execute(
             "SELECT COUNT(*) FROM annotations WHERE dataset_id = ? AND status = 'pending'", (dataset_id,)
         ).fetchone()[0]
+        by_slot = {s: 0 for s in SLOT_NAMES}
+        for r in conn.execute(
+            "SELECT assignee, COUNT(*) AS n FROM annotations WHERE dataset_id = ? GROUP BY assignee",
+            (dataset_id,),
+        ):
+            if r["assignee"] in by_slot:
+                by_slot[r["assignee"]] = int(r["n"])
     return {"dataset": dataset_name, "per_class": per_class, "created": created,
-            "total_tasks": total, "pending": pending}
+            "total_tasks": total, "pending": pending, "by_slot": by_slot}
 
 
-def next_blind_task(dataset_name: str = DEFAULT_DATASET, *, db_path=None) -> dict[str, Any] | None:
-    """取下一张待盲标任务。响应只含 task_id / image_id / image_url，不含原标签。"""
+def next_blind_task(dataset_name: str = DEFAULT_DATASET, *, assignee: str | None = None,
+                    db_path=None) -> dict[str, Any] | None:
+    """取下一张待盲标任务。响应只含 task_id / image_id / image_url，不含原标签。
+
+    传 assignee（A/B/C/D）时只返回该槽位的任务；不传则全局取（兼容旧调用）。
+    """
+    sql = ("SELECT a.id AS task_id, a.image_id FROM annotations a "
+           "JOIN datasets d ON d.id = a.dataset_id "
+           "WHERE d.name = ? AND a.status = 'pending'")
+    params: list[Any] = [dataset_name]
+    if assignee:
+        sql += " AND a.assignee = ?"
+        params.append(assignee)
+    sql += " ORDER BY a.id LIMIT 1"
     with connect(db_path) as conn:
-        row = conn.execute(
-            "SELECT a.id AS task_id, a.image_id FROM annotations a "
-            "JOIN datasets d ON d.id = a.dataset_id "
-            "WHERE d.name = ? AND a.status = 'pending' ORDER BY a.id LIMIT 1",
-            (dataset_name,),
-        ).fetchone()
+        row = conn.execute(sql, params).fetchone()
         if row is None:
             return None
         return {
@@ -758,6 +816,15 @@ def annotation_stats(dataset_name: str = DEFAULT_DATASET, *, db_path=None) -> di
         pending = conn.execute(
             "SELECT COUNT(*) FROM annotations WHERE dataset_id = ? AND status = 'pending'", (did,)
         ).fetchone()[0]
+        by_slot = _rows(conn.execute(
+            "SELECT assignee, COUNT(*) AS total, "
+            "SUM(CASE WHEN submitted_at IS NOT NULL THEN 1 ELSE 0 END) AS submitted, "
+            "SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending, "
+            "SUM(CASE WHEN match_result = 1 THEN 1 ELSE 0 END) AS matched, "
+            "SUM(CASE WHEN status = 'conflict' THEN 1 ELSE 0 END) AS conflicts, "
+            "SUM(CASE WHEN status = 'reviewed' THEN 1 ELSE 0 END) AS reviewed "
+            "FROM annotations WHERE dataset_id = ? GROUP BY assignee ORDER BY assignee", (did,)
+        ))
     return {
         "dataset": dataset_name,
         "total_images": total,
@@ -769,6 +836,7 @@ def annotation_stats(dataset_name: str = DEFAULT_DATASET, *, db_path=None) -> di
         "corrected": corrected,
         "pending": pending,
         "agreement_rate": round(matched / blind_done, 4) if blind_done else 0.0,
+        "by_slot": by_slot,
     }
 
 
@@ -1000,6 +1068,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dataset", default=DEFAULT_DATASET)
     p.add_argument("--per-class", type=int, default=30)
     p.add_argument("--seed", type=int, default=42)
+    sub.add_parser("assign", help="补齐盲标槽位分配")
+    sub.add_parser("schema", help="输出建表 SQL")
     p = sub.add_parser("stats", help="标注统计")
     p.add_argument("--dataset", default=DEFAULT_DATASET)
     p = sub.add_parser("conflicts", help="待复审列表")
@@ -1019,6 +1089,11 @@ def main(argv: list[str] | None = None) -> int:
         out = import_plantvillage(args.root, args.splits, args.dataset, args.limit, True, db_path=db)
     elif args.cmd == "blind":
         out = create_blind_tasks(args.dataset, args.per_class, args.seed, db_path=db)
+    elif args.cmd == "assign":
+        out = backfill_assignees(db_path=db)
+    elif args.cmd == "schema":
+        print(SCHEMA.strip())
+        return 0
     elif args.cmd == "stats":
         out = annotation_stats(args.dataset, db_path=db)
     elif args.cmd == "conflicts":
