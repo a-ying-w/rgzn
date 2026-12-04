@@ -1,8 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="api-base" content="/api">
 <title>Grad-CAM 分析 · TomatoGuard</title>
 <meta name="description" content="用 Grad-CAM 观察模型判病时真正关注的叶片区域，支持示例与自定义上传。">
 <link rel="stylesheet" href="assets/css/tokens.css">
@@ -96,6 +97,7 @@
 
 <footer id="siteFooter"></footer>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/api.js"></script>
 <script>
 (function () {
   var current = null; // { src, trueId, trueName }
@@ -183,7 +185,7 @@
     toBlob(current.src).then(function (file) {
       var fd = new FormData();
       fd.append("file", file, file.name || "image.jpg");
-      return fetch("api/predict", { method: "POST", body: fd }).then(function (r) { return r.json(); });
+      return TG.api.upload("/predict", fd);
     }).then(function (res) {
       if (res.detail) throw new Error(res.detail);
       last = res;

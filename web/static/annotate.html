@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="api-base" content="/api">
+<title>标注中心 · TomatoGuard</title>
+<meta name="description" content="盲标、冲突复审与标注统计：盲标阶段隐藏原标签，支持六类、无效、不确定与备注。">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+<header id="siteNav"></header>
+
+<main class="page-main">
+  <div class="container">
+    <div class="page-head">
+      <span class="eyebrow">ANNOTATION CENTER</span>
+      <h1>标注中心</h1>
+      <p class="lede">盲标阶段不显示原始标签，只依据叶片形态判断；提交后由管理员在复审区处理与预标注不一致的冲突。</p>
+      <div class="meta-row">
+        <span class="tag tag-brand" id="progressTag">任务进度：—</span>
+        <span class="tag tag-neutral" id="roleTag">权限：读取中</span>
+        <span class="tag tag-warn" id="blindTag">盲标模式：原标签已隐藏</span>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-tab="blind" role="tab">盲标</button>
+      <button class="tab" data-tab="review" role="tab">复审</button>
+      <button class="tab" data-tab="stats" role="tab">统计</button>
+    </div>
+
+    <!-- 盲标 -->
+    <section class="tab-panel active" id="panel-blind">
+      <div class="annotate-layout">
+        <div class="card card-pad">
+          <div class="card-head">
+            <h3>待标注图片</h3>
+            <span class="hint" id="blindHint">—</span>
+          </div>
+          <div class="annotate-stage" id="annotateStage"></div>
+          <p class="chart-note">接口只返回 task_id / image_id / image_url，原标签不会下发到前端。</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head">
+            <h3>标注</h3>
+            <span class="hint">六类 / 无效 / 不确定</span>
+          </div>
+          <div class="label-grid" id="labelGrid"></div>
+
+          <label class="form-item" style="margin-top:16px">
+            <span>备注（可选）</span>
+            <textarea class="textarea" id="annotateNote" rows="3" maxlength="200" placeholder="例如：病斑集中在叶缘，疑似早疫"></textarea>
+          </label>
+
+          <div class="detect-actions" style="margin-top:16px">
+            <button class="btn btn-ghost" id="skipBtn">跳过</button>
+            <button class="btn btn-primary" id="submitBtn" disabled>
+              <span data-icon="check" data-size="17"></span><span id="submitLabel">提交并下一张</span>
+            </button>
+          </div>
+          <p class="chart-note" id="submitHint">请选择类别后提交；提交后自动加载下一张。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 复审 -->
+    <section class="tab-panel" id="panel-review">
+      <section class="card card-pad">
+        <div class="card-head">
+          <h3>冲突复审</h3>
+          <span class="hint">仅管理员可见：预标注与盲标结论不一致的任务</span>
+        </div>
+        <div id="conflictList"></div>
+      </section>
+    </section>
+
+    <!-- 统计 -->
+    <section class="tab-panel" id="panel-stats">
+      <div class="stat-grid" style="margin-bottom:20px">
+        <div class="stat"><div class="label">已提交标注</div><div class="value brand" id="stTotal">—</div><div class="sub">blind_done</div></div>
+        <div class="stat"><div class="label">盲标任务</div><div class="value" id="stTasks">—</div><div class="sub">待标 + 已标</div></div>
+        <div class="stat"><div class="label">冲突待复审</div><div class="value" id="stConflicts" style="color:var(--warn)">—</div><div class="sub">与预标注不一致</div></div>
+        <div class="stat"><div class="label">一致率</div><div class="value" id="stAgree" style="color:var(--ok)">—</div><div class="sub">一致 / (一致 + 冲突)</div></div>
+      </div>
+
+      <div class="compare-grid">
+        <section class="card card-pad">
+          <div class="card-head"><h3>类别分布</h3><span class="hint">来自 by_class</span></div>
+          <div id="stClasses"></div>
+        </section>
+        <section class="card card-pad">
+          <div class="card-head"><h3>特殊标记与复审</h3><span class="hint">无效 / 不确定不计入六类</span></div>
+          <div id="stSpecial"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer id="siteFooter"></footer>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var api = TG.api;
+
+  var CLASSES = [
+    { key: "Tomato___Bacterial_spot", cn: "细菌性斑点病" },
+    { key: "Tomato___Early_blight", cn: "早疫病" },
+    { key: "Tomato___Late_blight", cn: "晚疫病" },
+    { key: "Tomato___Leaf_Mold", cn: "叶霉病" },
+    { key: "Tomato___Septoria_leaf_spot", cn: "斑枯病" },
+    { key: "Tomato___healthy", cn: "健康叶片" }
+  ];
+  var EXTRA = [
+    { key: "invalid", cn: "无效图片" },
+    { key: "uncertain", cn: "不确定" }
+  ];
+  var LABEL_CN = {};
+  CLASSES.concat(EXTRA).forEach(function (item) { LABEL_CN[item.key] = item.cn; });
+
+  var state = {
+    user: null,
+    task: null,
+    selected: null,
+    submitting: false
+  };
+
+  /* ------------------------------------------------------------ 权限 */
+
+  function renderRole() {
+    var tag = $("roleTag");
+    if (!state.user) {
+      tag.textContent = "权限：未登录";
+      tag.className = "tag tag-danger";
+      $("submitBtn").disabled = true;
+      $("skipBtn").disabled = true;
+      return;
+    }
+    tag.textContent = "权限：" + (state.user.role === "admin" ? "管理员" : "标注员");
+    tag.className = "tag tag-brand";
+    $("skipBtn").disabled = false;
+  }
+
+  /* ------------------------------------------------------------ 标签按钮 */
+
+  function renderLabels() {
+    $("labelGrid").innerHTML = CLASSES.concat(EXTRA).map(function (item) {
+      return '<button class="label-btn" data-label="' + item.key + '" type="button">' +
+        "<b>" + TG.escape(item.cn) + "</b>" +
+        '<span class="muted">' + TG.escape(item.key.indexOf("Tomato___") === 0 ? item.key.split("___")[1] : item.key) + "</span>" +
+        "</button>";
+    }).join("");
+    $("labelGrid").querySelectorAll(".label-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.selected = btn.getAttribute("data-label");
+        $("labelGrid").querySelectorAll(".label-btn").forEach(function (el) {
+          el.classList.toggle("active", el === btn);
+        });
+        $("submitBtn").disabled = !state.user || state.submitting;
+        $("submitHint").textContent = "已选择：" + LABEL_CN[state.selected] + "，确认无误后提交。";
+      });
+    });
+  }
+
+  function clearSelection() {
+    state.selected = null;
+    $("annotateNote").value = "";
+    $("labelGrid").querySelectorAll(".label-btn").forEach(function (el) {
+      el.classList.remove("active");
+    });
+    $("submitBtn").disabled = true;
+    $("submitHint").textContent = "请选择类别后提交；提交后自动加载下一张。";
+  }
+
+  /* ------------------------------------------------------------ 盲标 */
+
+  function renderStage(imageUrl) {
+    var stage = $("annotateStage");
+    if (!imageUrl) {
+      stage.innerHTML = "";
+      return;
+    }
+    stage.innerHTML = '<img src="' + TG.escape(imageUrl) + '" alt="待标注叶片图片" id="stageImage">';
+    var img = document.getElementById("stageImage");
+    img.addEventListener("error", function () {
+      TG.ui.error(stage, "图片加载失败，可能是登录状态失效或文件缺失", loadNext);
+    });
+    img.addEventListener("click", function () { TG.openLightbox(imageUrl, "待标注图片"); });
+  }
+
+  function loadNext() {
+    if (!state.user) return;
+    clearSelection();
+    TG.ui.loading($("annotateStage"), "正在获取下一张…");
+    $("skipBtn").disabled = true;
+
+    api.get("/annotations/next").then(function (data) {
+      var task = data && data.task;
+      if (!task) {
+        state.task = null;
+        TG.ui.empty($("annotateStage"), "盲标任务已全部完成");
+        $("blindHint").textContent = "已全部完成";
+        $("skipBtn").disabled = true;
+        return;
+      }
+      state.task = task;
+      TG.ui.hide($("annotateStage"));
+      renderStage(task.image_url);
+      $("blindHint").textContent = "任务 #" + task.task_id + " · 图片 " + task.image_id;
+      $("skipBtn").disabled = false;
+    }).catch(function (error) {
+      if (error.notReady) {
+        TG.ui.error($("annotateStage"), "盲标接口尚未就绪（404）");
+      } else if (error.unauthorized) {
+        TG.ui.error($("annotateStage"), "请先登录后再标注");
+      } else {
+        TG.ui.error($("annotateStage"), error.message, loadNext);
+      }
+    });
+  }
+
+  function submitAnnotation() {
+    if (state.submitting || !state.task || !state.selected) return;
+    state.submitting = true;
+    var btn = $("submitBtn");
+    btn.classList.add("is-loading");
+    btn.disabled = true;
+    $("submitLabel").textContent = "提交中";
+
+    api.post("/annotations", {
+      task_id: state.task.task_id,
+      label: state.selected,
+      note: $("annotateNote").value.trim()
+    }).then(function (data) {
+      var result = data && data.result;
+      var text = result === "conflict" ? "已提交，与预标注不一致，进入复审"
+        : (result === "agreed" ? "已提交，与预标注一致" : "已提交：特殊标记");
+      TG.toast(text, result === "conflict" ? "warn" : "ok");
+      refreshProgress();
+      loadNext();
+    }).catch(function (error) {
+      if (error.unauthorized) {
+        TG.toast("登录状态已失效，请重新登录", "error");
+        setTimeout(function () { location.href = "login.html"; }, 800);
+      } else if (error.status === 400) {
+        TG.toast(error.message, "warn");
+        loadNext();
+      } else {
+        TG.toast(error.message, "error");
+        btn.disabled = false;
+      }
+    }).finally(function () {
+      state.submitting = false;
+      btn.classList.remove("is-loading");
+      $("submitLabel").textContent = "提交并下一张";
+    });
+  }
+
+  $("submitBtn").addEventListener("click", submitAnnotation);
+  $("skipBtn").addEventListener("click", function () {
+    if (!state.user) return;
+    loadNext();
+  });
+
+  /* ------------------------------------------------------------ 进度（取统计接口） */
+
+  function refreshProgress() {
+    api.get("/annotations/stats").then(function (s) {
+      if (!s || s.tasks === undefined) return;
+      $("progressTag").textContent = "任务进度：" + s.submitted + " / " + s.tasks;
+    }).catch(function () { /* 统计失败不影响盲标 */ });
+  }
+
+  /* ------------------------------------------------------------ 复审 */
+
+  function loadConflicts() {
+    var box = $("conflictList");
+    TG.ui.loading(box, "正在加载冲突列表…");
+
+    api.get("/annotations/conflicts").then(function (data) {
+      var items = Array.isArray(data) ? data : (data && (data.items || data.conflicts)) || [];
+      if (!items.length) {
+        TG.ui.empty(box, "暂无待复审冲突");
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML = items.map(function (item) {
+        var id = item.annotation_id;
+        var original = item.original_label || "";
+        var blind = item.blind_label || item.label || "";
+        return '<article class="conflict-card">' +
+          '<div class="conflict-media">' +
+          (item.image_url
+            ? '<img src="' + TG.escape(item.image_url) + '" alt="冲突图片" loading="lazy">'
+            : '<span class="thumb-placeholder" data-icon="image"></span>') +
+          '<span class="muted">#' + TG.escape(item.image_id) + "</span></div>" +
+          '<div class="conflict-body">' +
+          '<div class="conflict-pair">' +
+          '<div class="conflict-side"><span class="tag tag-neutral">预标注</span>' +
+          "<b>" + TG.escape(LABEL_CN[original] || original || "—") + "</b></div>" +
+          '<div class="conflict-side"><span class="tag tag-warn">盲标 · ' + TG.escape(item.annotator || "—") + "</span>" +
+          "<b>" + TG.escape(LABEL_CN[blind] || blind || "—") + "</b>" +
+          (item.note ? '<span class="muted">' + TG.escape(item.note) + "</span>" : "") + "</div>" +
+          "</div>" +
+          '<div class="conflict-actions">' +
+          '<button class="btn btn-soft btn-sm" data-final="' + TG.escape(original) + '" data-id="' + id + '">采纳预标注</button>' +
+          '<button class="btn btn-soft btn-sm" data-final="' + TG.escape(blind) + '" data-id="' + id + '">采纳盲标</button>' +
+          '<button class="btn btn-ghost btn-sm" data-reject="' + id + '">驳回（保留预标注）</button>' +
+          "</div></div></article>";
+      }).join("");
+
+      box.querySelectorAll("[data-id]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          review(btn.getAttribute("data-id"), {
+            final_label: btn.getAttribute("data-final"),
+            decision: "approve"
+          }, btn);
+        });
+      });
+      box.querySelectorAll("[data-reject]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          review(btn.getAttribute("data-reject"), { final_label: "", decision: "reject" }, btn);
+        });
+      });
+      box.querySelectorAll("[data-icon]").forEach(function (el) {
+        el.innerHTML = TG.icon(el.getAttribute("data-icon"));
+      });
+    }).catch(function (error) {
+      if (error.status === 403) {
+        TG.ui.empty(box, "复审仅管理员可用，当前账号没有权限");
+      } else if (error.notReady) {
+        TG.ui.error(box, "冲突列表接口尚未就绪（404）");
+      } else {
+        TG.ui.error(box, error.message, loadConflicts);
+      }
+    });
+  }
+
+  function review(id, body, btn) {
+    if (!id) return;
+    btn.classList.add("is-loading");
+    btn.disabled = true;
+    api.post("/annotations/" + encodeURIComponent(id) + "/review", body)
+      .then(function () {
+        TG.toast("复审已完成", "ok");
+        refreshProgress();
+        loadConflicts();
+      })
+      .catch(function (error) {
+        TG.toast(error.message, "error");
+        btn.disabled = false;
+        btn.classList.remove("is-loading");
+      });
+  }
+
+  /* ------------------------------------------------------------ 统计 */
+
+  function bar(label, count, total, color) {
+    var pct = total ? (count / total) * 100 : 0;
+    return '<div class="stat-bar"><span class="stat-bar-name">' + TG.escape(label) + "</span>" +
+      '<span class="prob-track"><i style="width:' + Math.max(1, pct).toFixed(1) + "%;background:" + color + '"></i></span>' +
+      '<span class="stat-bar-val">' + TG.num(count) + "</span></div>";
+  }
+
+  function loadStats() {
+    ["stClasses", "stSpecial"].forEach(function (id) { TG.ui.loading($(id), "正在统计…"); });
+
+    api.get("/annotations/stats").then(function (s) {
+      s = s || {};
+      var submitted = Number(s.submitted || 0);
+      var tasks = Number(s.tasks || 0);
+      var agreed = Number(s.agreed || 0);
+      var conflicts = Number(s.conflicts || 0);
+
+      $("stTotal").textContent = TG.num(submitted);
+      $("stTasks").textContent = TG.num(tasks);
+      $("stConflicts").textContent = TG.num(conflicts);
+      $("stAgree").textContent = (agreed + conflicts)
+        ? (agreed / (agreed + conflicts) * 100).toFixed(1) + "%"
+        : "—";
+      $("progressTag").textContent = "任务进度：" + submitted + " / " + tasks;
+
+      var byClass = Array.isArray(s.by_class) ? s.by_class : [];
+      var total = byClass.reduce(function (sum, item) {
+        return sum + Number(item.count || item.n || 0);
+      }, 0);
+      $("stClasses").hidden = false;
+      if (!byClass.length) {
+        $("stClasses").innerHTML = '<p class="muted">数据层暂未提供按类统计（by_class 为空），此处不展示估算值。</p>';
+      } else {
+        $("stClasses").innerHTML = byClass.map(function (item) {
+          var key = item.class_name || item.label || "";
+          return bar(LABEL_CN[key] || key, Number(item.count || item.n || 0), total, "var(--brand-soft)");
+        }).join("");
+      }
+
+      $("stSpecial").hidden = false;
+      var base = Math.max(1, submitted);
+      $("stSpecial").innerHTML =
+        bar("无效图片", Number(s.invalid || 0), base, "var(--muted)") +
+        bar("不确定", Number(s.uncertain || 0), base, "var(--warn)") +
+        '<dl class="kv" style="margin-top:14px">' +
+        "<dt>已复审</dt><dd>" + TG.num(s.reviewed) + "</dd>" +
+        "<dt>已纠正</dt><dd>" + TG.num(s.corrected) + "</dd>" +
+        "<dt>待标注</dt><dd>" + TG.num(s.pending) + "</dd></dl>";
+    }).catch(function (error) {
+      if (error.notReady) {
+        TG.ui.error($("stClasses"), "统计接口尚未就绪（404）");
+        TG.ui.error($("stSpecial"), "统计接口尚未就绪（404）");
+      } else {
+        TG.ui.error($("stClasses"), error.message, loadStats);
+        TG.ui.error($("stSpecial"), error.message);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------ Tab 切换 */
+
+  function switchTab(name) {
+    document.querySelectorAll(".tab").forEach(function (tab) {
+      tab.classList.toggle("active", tab.getAttribute("data-tab") === name);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function (panel) {
+      panel.classList.toggle("active", panel.id === "panel-" + name);
+    });
+    if (name === "review") loadConflicts();
+    if (name === "stats") loadStats();
+  }
+
+  $("tabs").querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () { switchTab(tab.getAttribute("data-tab")); });
+  });
+
+  /* ------------------------------------------------------------ 初始化 */
+
+  document.querySelectorAll("[data-icon]").forEach(function (el) {
+    if (!el.innerHTML.trim()) el.innerHTML = TG.icon(el.getAttribute("data-icon"));
+  });
+  renderLabels();
+
+  TG.auth.me().then(function (data) {
+    state.user = data && data.user ? data.user : null;
+    renderRole();
+    if (!state.user) {
+      TG.ui.empty($("annotateStage"), "标注需要登录后使用", '<a class="btn btn-primary btn-sm" href="login.html">去登录</a>');
+      return;
+    }
+    loadNext();
+    refreshProgress();
+  }).catch(function () {
+    state.user = null;
+    renderRole();
+  });
+})();
+</script>
+</body>
+</html>

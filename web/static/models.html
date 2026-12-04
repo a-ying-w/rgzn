@@ -1,8 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="api-base" content="/api">
 <title>模型概览 · TomatoGuard</title>
 <meta name="description" content="TomatoGuard 主模型 ResNet-18 的结构、参数量、预处理链路与训练配置。">
 <link rel="stylesheet" href="assets/css/tokens.css">
@@ -61,6 +62,34 @@
         </div>
         <p class="chart-note" id="latencyNote">延迟为 batch=1、CUDA 环境实测中位数。</p>
       </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="section-head">
+        <div>
+          <h2>模型版本与启用状态</h2>
+          <p>服务端登记的模型版本与指标。管理员可切换线上启用的模型，普通用户只读。</p>
+        </div>
+        <span class="tag tag-neutral" id="modelListTag">加载中</span>
+      </div>
+      <section class="card card-pad">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>模型</th>
+                <th>版本</th>
+                <th class="num">准确率</th>
+                <th class="num">Macro-F1</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="modelVersionRows"></tbody>
+          </table>
+        </div>
+        <div id="modelListState"></div>
+      </section>
     </section>
 
     <section class="section" style="padding-top:0">
@@ -127,6 +156,7 @@
 <footer id="siteFooter"></footer>
 <script src="assets/vendor/echarts.min.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/api.js"></script>
 <script>
 (function () {
   var DESC = {
@@ -199,13 +229,101 @@
     });
   }).catch(function () {});
 
-  fetch("api/health").then(function (r) { return r.json(); }).then(function (d) {
+  TG.api.get("/health").then(function (d) {
     document.getElementById("ckptTag").textContent = "在线 · " + d.model + " · " + d.device;
   }).catch(function () {
     var tag = document.getElementById("ckptTag");
     tag.textContent = "推理服务未启动";
     tag.className = "tag tag-warn";
   });
+
+  /* ---------------------------------------------------- 模型版本与启用状态 */
+
+  var api = TG.api;
+  var modelState = { items: [], user: null };
+
+  function metric(value) {
+    if (typeof value !== "number" && (typeof value !== "string" || value.trim() === "")) return "—";
+    var num = Number(value);
+    if (!Number.isFinite(num)) return "—";
+    return num <= 1 ? (num * 100).toFixed(2) + "%" : num.toFixed(4);
+  }
+
+  function renderModelVersions() {
+    var tbody = document.getElementById("modelVersionRows");
+    var tag = document.getElementById("modelListTag");
+    if (!modelState.items.length) {
+      tbody.innerHTML = "";
+      TG.ui.empty("modelListState", "暂无可用的模型版本记录");
+      tag.textContent = "0 个版本";
+      return;
+    }
+    TG.ui.hide("modelListState");
+    tag.textContent = modelState.items.length + " 个版本";
+
+    var isAdmin = modelState.user && modelState.user.role === "admin";
+    tbody.innerHTML = modelState.items.map(function (item) {
+      var id = item.id || item.model_id || item.exp_id || "";
+      var metrics = item.metrics && typeof item.metrics === "object" ? item.metrics : {};
+      var active = item.is_active || item.active || item.enabled;
+      var acc = item.acc !== undefined ? item.acc : metrics.acc;
+      var f1 = item.macro_f1 !== undefined ? item.macro_f1 : metrics.macro_f1;
+      return "<tr>" +
+        '<td><b style="font-weight:600">' + TG.escape(item.name || item.model || "—") + "</b></td>" +
+        '<td class="mono">' + TG.escape(item.version || item.exp_id || "—") + "</td>" +
+        '<td class="num">' + metric(acc) + "</td>" +
+        '<td class="num">' + metric(f1) + "</td>" +
+        "<td>" + (active ? '<span class="tag tag-ok">已启用</span>' : '<span class="tag tag-neutral">未启用</span>') + "</td>" +
+        "<td>" + (active
+          ? '<span class="muted" style="font-size:12.5px">线上生效中</span>'
+          : (isAdmin
+            ? '<button class="btn btn-soft btn-sm" data-activate="' + TG.escape(id) + '">启用</button>'
+            : '<span class="muted" style="font-size:12.5px">只读</span>')) + "</td></tr>";
+    }).join("");
+
+    tbody.querySelectorAll("[data-activate]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-activate");
+        if (!window.confirm("确定启用该模型版本？线上识别会立即切换。")) return;
+        btn.disabled = true;
+        btn.classList.add("is-loading");
+        api.post("/models/" + encodeURIComponent(id) + "/activate", {})
+          .then(function () {
+            TG.toast("已切换启用模型", "ok");
+            loadModels();
+            TG.api.get("/health").then(function (d) {
+              document.getElementById("ckptTag").textContent = "在线 · " + d.model + " · " + d.device;
+            }).catch(function () {});
+          })
+          .catch(function (error) {
+            TG.toast(error.notReady ? "启用接口尚未就绪（404）"
+              : (error.status === 403 ? "只有管理员可以切换模型" : error.message), "error");
+            btn.disabled = false;
+            btn.classList.remove("is-loading");
+          });
+      });
+    });
+  }
+
+  function loadModels() {
+    TG.ui.loading("modelListState", "正在读取模型版本…");
+    api.get("/models").then(function (data) {
+      var items = Array.isArray(data) ? data : (data && (data.items || data.models || data.versions)) || [];
+      modelState.items = items;
+      renderModelVersions();
+    }).catch(function (error) {
+      if (error.notReady) {
+        TG.ui.error("modelListState", "模型列表接口尚未就绪（404），待 B 提供 GET /api/models");
+      } else {
+        TG.ui.error("modelListState", error.message, loadModels);
+      }
+    });
+  }
+
+  TG.auth.me().then(function (data) {
+    modelState.user = data && data.user ? data.user : null;
+    loadModels();
+  }).catch(loadModels);
 })();
 </script>
 </body>

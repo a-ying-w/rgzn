@@ -1,9 +1,13 @@
-/* TomatoGuard 全站共享脚本：导航 / 页脚 / 图标 / Toast / 灯箱 / 图表主题 / 数据加载 */
+﻿/* TomatoGuard 全站共享脚本：导航 / 页脚 / 图标 / Toast / 灯箱 / 图表主题 / 数据加载 */
 
 (function () {
   "use strict";
 
   const TG = (window.TG = window.TG || {});
+
+  /* 全站唯一接口基址：页面用 <meta name="api-base"> 覆盖，未声明时回退 /api */
+  const API_META = document.querySelector('meta[name="api-base"]');
+  TG.API_BASE = ((API_META && API_META.getAttribute("content")) || "/api").replace(/\/+$/, "");
 
   /* ---------------------------------------------------------------- 图标 */
 
@@ -92,6 +96,8 @@
       href: "dataset.html",
       children: [
         { label: "数据集介绍", href: "dataset.html" },
+        { label: "数据管理", href: "data-manage.html" },
+        { label: "标注中心", href: "annotate.html" },
         { label: "实验报告", href: "reports.html" },
       ],
     },
@@ -111,6 +117,8 @@
     "crossdomain.html": "analysis",
     "gradcam.html": "analysis",
     "dataset.html": "data",
+    "data-manage.html": "data",
+    "annotate.html": "data",
     "reports.html": "data",
     "about.html": "about",
   };
@@ -240,7 +248,7 @@
   function checkHealth() {
     const pill = document.getElementById("sysStatus");
     if (!pill) return;
-    fetch("api/health", { cache: "no-store" })
+    fetch(TG.API_BASE + "/health", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("offline"))))
       .then((data) => {
         pill.classList.remove("offline");
@@ -364,7 +372,7 @@
   let siteDataPromise = null;
   TG.loadSiteData = function () {
     if (!siteDataPromise) {
-      siteDataPromise = fetch("api/site-data", { cache: "no-store" })
+      siteDataPromise = fetch(TG.API_BASE + "/site-data", { cache: "no-store" })
         .then((r) => {
           if (!r.ok) throw new Error("site-data " + r.status);
           return r.json();
@@ -418,12 +426,12 @@
 
   TG.auth = {
     me: function () {
-      return fetch("api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      return fetch(TG.API_BASE + "/auth/me", { credentials: "same-origin", cache: "no-store" })
         .then((r) => r.ok ? r.json() : { ok: false, user: null })
         .catch(() => ({ ok: false, user: null }));
     },
     login: function (username, password) {
-      return fetch("api/auth/login", {
+      return fetch(TG.API_BASE + "/auth/login", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -437,7 +445,7 @@
       });
     },
     register: function (username, password) {
-      return fetch("api/auth/register", {
+      return fetch(TG.API_BASE + "/auth/register", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -448,7 +456,7 @@
       });
     },
     logout: function () {
-      fetch("api/auth/logout", { method: "POST", credentials: "same-origin", cache: "no-store" }).catch(() => {});
+      fetch(TG.API_BASE + "/auth/logout", { method: "POST", credentials: "same-origin", cache: "no-store" }).catch(() => {});
       localStorage.removeItem(CURRENT_USER_KEY);
       TG.currentUser = null;
       TG.renderNav(null);
