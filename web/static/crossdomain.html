@@ -1,8 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="api-base" content="/api">
 <title>跨域实验 · TomatoGuard</title>
 <meta name="description" content="color → segmented 跨域实验，检验模型是否依赖背景颜色线索。">
 <link rel="stylesheet" href="assets/css/tokens.css">
@@ -83,6 +84,7 @@
 <footer id="siteFooter"></footer>
 <script src="assets/vendor/echarts.min.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/api.js"></script>
 <script>
 (function () {
   var data = null;
@@ -158,7 +160,7 @@
     fetch(src).then(function (r) { return r.blob(); }).then(function (blob) {
       var fd = new FormData();
       fd.append("file", blob, "segmented.jpg");
-      return fetch("api/predict", { method: "POST", body: fd }).then(function (r) { return r.json(); });
+      return TG.api.upload("/predict", fd);
     }).then(function (res) {
       document.getElementById("segPred").textContent = res.uncertain ? "不确定" : res.top1.cn;
       document.getElementById("segProb").textContent = pct(res.top1.prob) + " · " + res.inference_ms + " ms";

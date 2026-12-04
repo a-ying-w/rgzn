@@ -1,8 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="api-base" content="/api">
 <title>鲁棒性实验 · TomatoGuard</title>
 <meta name="description" content="亮度、旋转、模糊三类扰动下的模型性能退化曲线与实测对比。">
 <link rel="stylesheet" href="assets/css/tokens.css">
@@ -103,6 +104,7 @@
 <footer id="siteFooter"></footer>
 <script src="assets/vendor/echarts.min.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/api.js"></script>
 <script>
 (function () {
   var LABELS = { brightness: "亮度", rotation: "旋转", blur: "模糊" };
@@ -225,7 +227,7 @@
     return fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
       var fd = new FormData();
       fd.append("file", blob, "sample.jpg");
-      return fetch("api/predict", { method: "POST", body: fd }).then(function (r) { return r.json(); });
+      return TG.api.upload("/predict", fd);
     });
   }
 
