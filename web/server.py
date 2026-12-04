@@ -560,11 +560,13 @@ def create_app(static_dir: Path) -> FastAPI:
             "conflicts": s["conflict_pending"],
             "reviewed": s["reviewed"],
             "corrected": s["corrected"],
-            # A 的 annotation_stats 暂未提供 invalid / uncertain 分类计数与 by_class 明细，
-            # 先按契约字段返回空值，待数据函数补齐后再填（不回退成假数据）
-            "invalid": 0,
-            "uncertain": 0,
-            "by_class": [],
+            # A 的 annotation_stats 已提供 invalid / uncertain / by_slot；
+            # by_class 明细仍按契约字段返回空值，待数据函数补齐后再填（不回退成假数据）
+            "invalid": s.get("invalid", 0),
+            "uncertain": s.get("uncertain", 0),
+            "by_class": s.get("by_class", []),
+            "by_slot": s.get("by_slot", []),
+            "agreement_rate": s.get("agreement_rate", 0.0),
             "updated_at": _now_iso(),
         }
 
