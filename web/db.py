@@ -786,7 +786,7 @@ def review_annotation(task_id: int, final_label: str, reviewer: str | None = Non
 
 
 def annotation_stats(dataset_name: str = DEFAULT_DATASET, *, db_path=None) -> dict[str, Any]:
-    """真实统计：预标注、已盲标、一致、待复审、已复审、修正数、一致率。"""
+    """真实统计：预标注、已盲标、一致、待复审、已复审、修正数、一致率、无效/无法确定、分类明细。"""
     with connect(db_path) as conn:
         ds = conn.execute("SELECT id FROM datasets WHERE name = ?", (dataset_name,)).fetchone()
         if ds is None:
@@ -825,6 +825,27 @@ def annotation_stats(dataset_name: str = DEFAULT_DATASET, *, db_path=None) -> di
             "SUM(CASE WHEN status = 'reviewed' THEN 1 ELSE 0 END) AS reviewed "
             "FROM annotations WHERE dataset_id = ? GROUP BY assignee ORDER BY assignee", (did,)
         ))
+        invalid = conn.execute(
+            "SELECT COUNT(*) FROM annotations WHERE dataset_id = ? AND status = 'reviewed' "
+            "AND final_label = 'invalid'", (did,)
+        ).fetchone()[0]
+        uncertain = conn.execute(
+            "SELECT COUNT(*) FROM annotations WHERE dataset_id = ? AND status = 'reviewed' "
+            "AND final_label = 'uncertain'", (did,)
+        ).fetchone()[0]
+        class_rows = _rows(conn.execute(
+            "SELECT i.class_name AS class_name, COUNT(*) AS tasks, "
+            "SUM(CASE WHEN a.submitted_at IS NOT NULL THEN 1 ELSE 0 END) AS submitted, "
+            "SUM(CASE WHEN a.status = 'conflict' THEN 1 ELSE 0 END) AS conflicts "
+            "FROM annotations a JOIN images i ON i.id = a.image_id "
+            "WHERE a.dataset_id = ? GROUP BY i.class_name", (did,)
+        ))
+    if class_rows:
+        got = {r["class_name"]: r for r in class_rows}
+        by_class = [got.get(c, {"class_name": c, "tasks": 0, "submitted": 0, "conflicts": 0})
+                    for c in CLASSES]
+    else:
+        by_class = []
     return {
         "dataset": dataset_name,
         "total_images": total,
@@ -835,7 +856,10 @@ def annotation_stats(dataset_name: str = DEFAULT_DATASET, *, db_path=None) -> di
         "reviewed": reviewed,
         "corrected": corrected,
         "pending": pending,
+        "invalid": invalid,
+        "uncertain": uncertain,
         "agreement_rate": round(matched / blind_done, 4) if blind_done else 0.0,
+        "by_class": by_class,
         "by_slot": by_slot,
     }
 
