@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="api-base" content="/api">
 <title>单图识别 · TomatoGuard</title>
 <meta name="description" content="上传番茄叶片照片，获取六分类预测、Top-3 置信度与 Grad-CAM 热力图。">
 <link rel="stylesheet" href="assets/css/tokens.css">
@@ -131,7 +132,7 @@
           </div>
 
           <div class="result-block" style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn btn-soft btn-sm" id="saveBtn"><span data-icon="file" data-size="15"></span>保存识别记录</button>
+            <button class="btn btn-soft btn-sm" id="saveBtn" disabled><span data-icon="clock" data-size="15"></span>查看本次记录</button>
             <button class="btn btn-ghost btn-sm" id="reportBtn"><span data-icon="download" data-size="15"></span>下载识别报告</button>
             <button class="btn btn-ghost btn-sm" id="againBtn"><span data-icon="refresh" data-size="15"></span>重新识别</button>
           </div>
@@ -152,9 +153,10 @@
 
 <footer id="siteFooter"></footer>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/api.js"></script>
 <script>
 (function () {
-  var state = { file: null, result: null, view: "original", saved: false };
+  var state = { file: null, result: null, view: "original", predictionId: null };
   var $ = function (id) { return document.getElementById(id); };
 
   var uploader = $("uploader");
@@ -165,7 +167,7 @@
   var clearBtn = $("clearBtn");
 
   /* 健康检查：填充模型信息 */
-  fetch("api/health").then(function (r) { return r.json(); }).then(function (d) {
+  TG.api.get("/health").then(function (d) {
     $("modelName").textContent = d.model + " · " + d.params_m + "M";
     $("modelState").textContent = "模型状态：在线 · " + d.device;
   }).catch(function () {
@@ -208,7 +210,7 @@
     }
     state.file = file;
     state.result = null;
-    state.saved = false;
+    state.predictionId = null;
     previewImg.src = URL.createObjectURL(file);
     previewImg.onload = function () {
       $("fileMeta").textContent = file.name + " · " + TG.bytes(file.size) + " · " + previewImg.naturalWidth + "×" + previewImg.naturalHeight;
@@ -231,7 +233,7 @@
   function clearAll() {
     state.file = null;
     state.result = null;
-    state.saved = false;
+    state.predictionId = null;
     fileInput.value = "";
     previewWrap.hidden = true;
     uploader.parentElement.hidden = false;
@@ -273,16 +275,10 @@
     loading.innerHTML = '<span class="loading-inline">正在运行模型推理与 Grad-CAM…</span>';
     $("resultEmpty").parentElement.insertBefore(loading, $("resultEmpty").nextSibling);
 
-    fetch("api/predict", { method: "POST", body: fd })
-      .then(function (r) {
-        return r.json().then(function (body) {
-          if (!r.ok) throw new Error(body.detail || "识别失败");
-          return body;
-        });
-      })
+    TG.api.upload("/predict", fd)
       .then(function (data) {
         state.result = data;
-        state.saved = false;
+        state.predictionId = data.prediction_id || null;
         renderResult(data);
         $("previewState").textContent = "识别完成";
         $("resultHint").textContent = "推理耗时 " + data.inference_ms + " ms";
@@ -329,6 +325,7 @@
     $("infoList").innerHTML =
       '<dt>图片名称</dt><dd>' + TG.escape(data.filename) + '</dd>' +
       '<dt>识别时间</dt><dd>' + TG.time(now.toISOString()) + '</dd>' +
+      (state.predictionId ? '<dt>预测编号</dt><dd class="mono">' + TG.escape(state.predictionId) + '</dd>' : '') +
       '<dt>使用模型</dt><dd>' + TG.escape(data.model) + '（' + data.params_m + 'M 参数）</dd>' +
       '<dt>推理设备</dt><dd>' + TG.escape(data.device) + '</dd>' +
       '<dt>推理耗时</dt><dd>' + data.inference_ms + ' ms</dd>' +
@@ -337,7 +334,10 @@
     var link = $("diseaseLink");
     link.href = "disease.html?id=" + data.top1.disease_id;
     $("diseaseLinkText").textContent = data.top1.cn + " · 症状、成因与防治建议";
-    $("saveBtn").disabled = false;
+    $("saveBtn").disabled = !state.predictionId;
+    $("saveBtn").title = state.predictionId
+      ? "在识别历史中查看这条记录"
+      : "后端未返回 prediction_id，本次结果未入库";
   }
 
   /* 视图切换 */
@@ -359,56 +359,13 @@
     TG.download(state.result.images[state.view], "tomato-" + state.view + ".jpg");
   });
 
-  /* 保存记录（localStorage，最多 50 条） */
-  function compress(src, size, quality) {
-    return new Promise(function (resolve) {
-      var img = new Image();
-      img.onload = function () {
-        var scale = Math.min(1, size / Math.max(img.width, img.height));
-        var canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", quality || 0.72));
-      };
-      img.src = src;
-    });
-  }
-
+  /* 识别结果由服务端保存，前端只持有 prediction_id 并跳转历史详情 */
   $("saveBtn").addEventListener("click", function () {
-    if (!state.result || state.saved) return;
-    Promise.all([
-      compress(state.result.images.original, 200),
-      compress(state.result.images.overlay, 200),
-      state.file ? compress(URL.createObjectURL(state.file), 200) : Promise.resolve("")
-    ]).then(function (imgs) {
-      var d = state.result;
-      var record = {
-        id: "rec_" + Date.now(),
-        time: new Date().toISOString(),
-        filename: d.filename,
-        thumb: imgs[2] || imgs[0],
-        original: imgs[0],
-        overlay: imgs[1],
-        model: d.model,
-        inference_ms: d.inference_ms,
-        uncertain: d.uncertain,
-        top1: d.top1,
-        top3: d.top3,
-        disease_id: d.top1.disease_id
-      };
-      var list = [];
-      try { list = JSON.parse(localStorage.getItem("tg_history") || "[]"); } catch (e) { list = []; }
-      list.unshift(record);
-      list = list.slice(0, 50);
-      try {
-        localStorage.setItem("tg_history", JSON.stringify(list));
-        state.saved = true;
-        TG.toast("已保存到识别历史", "ok");
-      } catch (e) {
-        TG.toast("本地存储已满，请先清理历史记录", "error");
-      }
-    });
+    if (!state.predictionId) {
+      TG.toast("本次结果未返回 prediction_id，无法查看详情", "warn");
+      return;
+    }
+    location.href = "history.html?id=" + encodeURIComponent(state.predictionId);
   });
 
   /* 下载 HTML 报告 */

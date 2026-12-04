@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="api-base" content="/api">
+<title>数据管理 · TomatoGuard</title>
+<meta name="description" content="上传采集图片、登记来源与备注、查看版本历史并导出数据集。">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+<header id="siteNav"></header>
+
+<main class="page-main">
+  <div class="container">
+    <div class="page-head">
+      <span class="eyebrow">DATA MANAGEMENT</span>
+      <h1>数据管理</h1>
+      <p class="lede">上传采集的叶片图片并登记来源、采集时间与备注；系统会对重复图片给出提示，可在版本记录中追溯每次替换。</p>
+      <div class="meta-row">
+        <span class="tag tag-brand" id="dsTag">当前数据集：加载中</span>
+        <span class="tag tag-neutral">六类番茄 · 前端统一中文</span>
+        <span class="tag tag-neutral" id="roleTag">权限：读取中</span>
+      </div>
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:22px">
+      <div class="stat"><div class="label">图片总数</div><div class="value brand" id="statTotal">—</div><div class="sub">当前数据集</div></div>
+      <div class="stat"><div class="label">本次上传成功</div><div class="value" id="statUploaded" style="color:var(--ok)">0</div><div class="sub">本次会话累计</div></div>
+      <div class="stat"><div class="label">重复提示</div><div class="value" id="statDup" style="color:var(--warn)">0</div><div class="sub">与已有图片重复，未入库</div></div>
+      <div class="stat"><div class="label">可导出数据集</div><div class="value" id="statDatasets">—</div><div class="sub">导出为压缩包</div></div>
+    </div>
+
+    <div class="manage-layout">
+      <!-- 左：上传 -->
+      <section class="card card-pad">
+        <div class="card-head">
+          <h3>上传图片</h3>
+          <span class="hint">JPG / PNG，单张 ≤ 15MB</span>
+        </div>
+
+        <div id="dropZone" class="uploader" tabindex="0" role="button" aria-label="选择或拖拽图片">
+          <span class="up-icon" data-icon="upload"></span>
+          <h3>拖拽图片到此处，或点击选择</h3>
+          <p>支持一次选择多张，逐张登记同一来源与备注</p>
+          <span class="formats">JPG / JPEG / PNG</span>
+          <input type="file" id="fileInput" accept="image/jpeg,image/png" multiple>
+        </div>
+
+        <div class="file-chips" id="fileChips" hidden></div>
+
+        <div class="form-row">
+          <label class="form-item">
+            <span>来源</span>
+            <select class="select" id="sourceSelect">
+              <option value="field">田间采集</option>
+              <option value="public">公开数据集补充</option>
+              <option value="user">用户反馈上传</option>
+              <option value="lab">实验室拍摄</option>
+            </select>
+          </label>
+          <label class="form-item">
+            <span>采集时间</span>
+            <input class="input" type="date" id="collectedAt">
+          </label>
+        </div>
+
+        <label class="form-item">
+          <span>备注</span>
+          <textarea class="textarea" id="noteInput" rows="3" maxlength="200" placeholder="例如：大棚 3 号区，叶片背面，自然光"></textarea>
+        </label>
+
+        <div class="upload-progress" id="uploadProgress" hidden>
+          <div class="progress"><i></i></div>
+          <span class="muted" id="progressText">0%</span>
+        </div>
+
+        <div class="dup-box" id="dupBox" hidden></div>
+
+        <div class="detect-actions" style="margin-top:16px">
+          <button class="btn btn-ghost" id="resetBtn" disabled>清空</button>
+          <button class="btn btn-primary" id="uploadBtn" disabled>
+            <span data-icon="upload" data-size="17"></span><span id="uploadLabel">开始上传</span>
+          </button>
+        </div>
+        <p class="chart-note" id="uploadHint">上传成功后会自动刷新右侧图片列表。</p>
+      </section>
+
+      <!-- 右：列表 -->
+      <section class="card card-pad">
+        <div class="card-head">
+          <h3>图片列表</h3>
+          <span class="hint" id="listHint">—</span>
+        </div>
+
+        <div class="filter-bar" style="margin-bottom:14px">
+          <div class="search-box">
+            <span data-icon="search"></span>
+            <input class="input" id="searchInput" placeholder="搜索文件名或备注…" autocomplete="off">
+          </div>
+          <div class="field">
+            <select class="select" id="sourceFilter">
+              <option value="">全部来源</option>
+              <option value="field">田间采集</option>
+              <option value="public">公开数据集补充</option>
+              <option value="user">用户反馈上传</option>
+              <option value="lab">实验室拍摄</option>
+            </select>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="refreshBtn"><span data-icon="refresh" data-size="15"></span>刷新</button>
+          <div class="field" id="exportField">
+            <select class="select" id="datasetSelect" aria-label="选择导出数据集"></select>
+          </div>
+          <button class="btn btn-soft btn-sm" id="exportBtn"><span data-icon="download" data-size="15"></span>导出数据集</button>
+        </div>
+
+        <div class="table-wrap table-mobile-cards">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>图片</th>
+                <th>来源 / 时间</th>
+                <th>备注</th>
+                <th class="num">版本</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="imageRows"></tbody>
+          </table>
+        </div>
+
+        <div id="listState"></div>
+
+        <div class="pager" id="pager" hidden>
+          <button class="btn btn-ghost btn-sm" id="prevBtn">上一页</button>
+          <span class="muted" id="pageInfo">—</span>
+          <button class="btn btn-ghost btn-sm" id="nextBtn">下一页</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="siteFooter"></footer>
+
+<div class="modal-backdrop" id="versionModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>图片版本记录</h3>
+      <button class="icon-btn" id="versionClose" aria-label="关闭"><span data-icon="x"></span></button>
+    </div>
+    <div class="modal-body" id="versionBody"></div>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var api = TG.api;
+
+  var SOURCE_CN = {
+    field: "田间采集",
+    public: "公开数据集补充",
+    user: "用户反馈上传",
+    lab: "实验室拍摄"
+  };
+
+  var state = {
+    files: [],
+    page: 1,
+    pageSize: 10,
+    total: 0,
+    q: "",
+    source: "",
+    items: [],
+    datasets: [],
+    uploadCount: 0,
+    dupCount: 0,
+    uploading: false,
+    user: null
+  };
+
+  /* ------------------------------------------------------------ 权限 */
+
+  function renderRole() {
+    var tag = $("roleTag");
+    if (!state.user) {
+      tag.textContent = "权限：未登录（只读）";
+      tag.className = "tag tag-warn";
+      return;
+    }
+    var isAdmin = state.user.role === "admin";
+    tag.textContent = "权限：" + (isAdmin ? "管理员" : "普通用户");
+    tag.className = "tag " + (isAdmin ? "tag-brand" : "tag-neutral");
+  }
+
+  TG.auth.me().then(function (data) {
+    state.user = data && data.user ? data.user : null;
+    renderRole();
+  });
+
+  /* ------------------------------------------------------------ 上传 */
+
+  function setFiles(list) {
+    var accepted = [];
+    Array.prototype.forEach.call(list, function (file) {
+      if (!/^image\/(jpeg|jpg|png)$/i.test(file.type)) {
+        TG.toast("已跳过非 JPG / PNG 文件：" + file.name, "warn");
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        TG.toast("已跳过超过 15MB 的文件：" + file.name, "warn");
+        return;
+      }
+      var duplicated = state.files.some(function (f) {
+        return f.name === file.name && f.size === file.size;
+      });
+      if (duplicated) return;
+      accepted.push(file);
+    });
+    state.files = state.files.concat(accepted);
+    renderChips();
+  }
+
+  function renderChips() {
+    var box = $("fileChips");
+    box.hidden = state.files.length === 0;
+    box.innerHTML = state.files.map(function (file, index) {
+      return '<span class="file-chip">' + TG.escape(file.name) +
+        '<button type="button" data-remove="' + index + '" aria-label="移除">×</button></span>';
+    }).join("");
+    box.querySelectorAll("[data-remove]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.files.splice(Number(btn.getAttribute("data-remove")), 1);
+        renderChips();
+      });
+    });
+    $("uploadBtn").disabled = state.files.length === 0 || state.uploading;
+    $("resetBtn").disabled = state.files.length === 0 || state.uploading;
+    $("uploadLabel").textContent = state.files.length > 1
+      ? "开始上传（" + state.files.length + " 张）"
+      : "开始上传";
+  }
+
+  function resetUpload() {
+    state.files = [];
+    $("fileInput").value = "";
+    $("noteInput").value = "";
+    $("dupBox").hidden = true;
+    $("dupBox").innerHTML = "";
+    renderChips();
+  }
+
+  $("dropZone").addEventListener("click", function () { $("fileInput").click(); });
+  $("dropZone").addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      $("fileInput").click();
+    }
+  });
+  ["dragover", "dragenter"].forEach(function (name) {
+    $("dropZone").addEventListener(name, function (event) {
+      event.preventDefault();
+      $("dropZone").classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (name) {
+    $("dropZone").addEventListener(name, function (event) {
+      event.preventDefault();
+      $("dropZone").classList.remove("dragover");
+    });
+  });
+  $("dropZone").addEventListener("drop", function (event) {
+    if (event.dataTransfer && event.dataTransfer.files) setFiles(event.dataTransfer.files);
+  });
+  $("fileInput").addEventListener("change", function () {
+    if ($("fileInput").files.length) setFiles($("fileInput").files);
+  });
+  $("resetBtn").addEventListener("click", resetUpload);
+
+  function showProgress(ratio) {
+    var bar = $("uploadProgress");
+    bar.hidden = false;
+    bar.querySelector(".progress i").style.width = Math.round(ratio * 100) + "%";
+    $("progressText").textContent = Math.round(ratio * 100) + "%";
+  }
+
+  function hideProgress() {
+    var bar = $("uploadProgress");
+    bar.hidden = true;
+    bar.querySelector(".progress i").style.width = "0%";
+    $("progressText").textContent = "0%";
+  }
+
+  function showDuplicates(list) {
+    var box = $("dupBox");
+    if (!list.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML =
+      '<strong>检测到重复图片（' + list.length + " 张，未入库）：</strong>" +
+      list.map(function (item) {
+        return '<div class="dup-item">' + TG.escape(item.filename) +
+          (item.existing_id
+            ? '<button class="link-btn" data-version="' + TG.escape(item.existing_id) + '">查看已有版本</button>'
+            : "") +
+          "</div>";
+      }).join("");
+    box.querySelectorAll("[data-version]").forEach(function (btn) {
+      btn.addEventListener("click", function () { openVersions(btn.getAttribute("data-version")); });
+    });
+  }
+
+  $("uploadBtn").addEventListener("click", function () {
+    if (state.uploading || !state.files.length) return;
+    if (!state.user) {
+      TG.toast("请先登录后再上传", "warn");
+      location.href = "login.html";
+      return;
+    }
+
+    state.uploading = true;
+    var btn = $("uploadBtn");
+    btn.classList.add("is-loading");
+    btn.disabled = true;
+    $("resetBtn").disabled = true;
+    $("uploadLabel").textContent = "上传中";
+
+    var files = state.files.slice();
+    var duplicates = [];
+    var succeeded = 0;
+    var index = 0;
+
+    function next() {
+      if (index >= files.length) {
+        state.uploading = false;
+        btn.classList.remove("is-loading");
+        hideProgress();
+        state.uploadCount += succeeded;
+        state.dupCount += duplicates.length;
+        $("statUploaded").textContent = state.uploadCount;
+        $("statDup").textContent = state.dupCount;
+        showDuplicates(duplicates);
+        resetUpload();
+        if (succeeded) {
+          TG.toast("成功上传 " + succeeded + " 张图片", "ok");
+          state.page = 1;
+          loadImages();
+        }
+        return;
+      }
+
+      var file = files[index];
+      index += 1;
+      var form = new FormData();
+      form.append("file", file, file.name);
+      form.append("source", $("sourceSelect").value);
+      if ($("collectedAt").value) form.append("captured_at", $("collectedAt").value);
+      if ($("noteInput").value.trim()) form.append("note", $("noteInput").value.trim());
+
+      api.upload("/images", form, showProgress)
+        .then(function (result) {
+          /* 后端按 SHA-256 判重：重复不报错，返回 duplicated=true */
+          if (result && result.duplicated) {
+            duplicates.push({ filename: file.name, existing_id: result.image_id || null });
+          } else {
+            succeeded += 1;
+          }
+          state.files = state.files.filter(function (f) { return f !== file; });
+          renderChips();
+        })
+        .catch(function (error) {
+          if (error.status === 409) {
+            var data = error.data || {};
+            duplicates.push({
+              filename: file.name,
+              existing_id: data.existing_id || data.duplicate_of || (data.existing && data.existing.id) || null
+            });
+          } else if (error.unauthorized) {
+            TG.toast("登录状态已失效，请重新登录", "error");
+            setTimeout(function () { location.href = "login.html"; }, 800);
+          } else if (error.notReady) {
+            TG.toast("上传接口尚未就绪（" + error.status + "），请等待后端完成", "warn");
+          } else {
+            TG.toast(file.name + "：" + error.message, "error");
+          }
+        })
+        .finally(next);
+    }
+
+    next();
+  });
+
+  /* ------------------------------------------------------------ 列表 */
+
+  function fmtDate(value) {
+    if (!value) return "—";
+    return TG.time(value);
+  }
+
+  function renderRows() {
+    var tbody = $("imageRows");
+    tbody.innerHTML = state.items.map(function (item) {
+      var id = item.id || item.image_id || "";
+      var filename = item.filename || item.name || "未命名";
+      var src = item.thumb_url || item.thumbnail || item.url || item.image_url || "";
+      var source = SOURCE_CN[item.source] || item.source || "未登记";
+      var versions = item.version_count || item.versions || item.version || 1;
+      return "<tr>" +
+        '<td><div class="cell-media">' +
+        (src
+          ? '<img class="history-thumb" src="' + TG.escape(src) + '" alt="' + TG.escape(filename) + '" loading="lazy">'
+          : '<span class="thumb-placeholder" data-icon="image"></span>') +
+        '<span class="cell-name">' + TG.escape(filename) + "</span></div></td>" +
+        "<td><b style=\"font-weight:600\">" + TG.escape(source) + "</b><br>" +
+        '<span class="muted" style="font-size:12px">' + fmtDate(item.collected_at || item.created_at) + "</span></td>" +
+        '<td><span class="muted">' + TG.escape(item.note || "—") + "</span></td>" +
+        '<td class="num">v' + TG.escape(versions) + "</td>" +
+        '<td style="white-space:nowrap">' +
+        '<button class="btn btn-ghost btn-sm" data-version="' + TG.escape(id) + '">版本记录</button>' +
+        "</td></tr>";
+    }).join("");
+
+    tbody.querySelectorAll("[data-version]").forEach(function (btn) {
+      btn.addEventListener("click", function () { openVersions(btn.getAttribute("data-version")); });
+    });
+    tbody.querySelectorAll("[data-icon]").forEach(function (el) {
+      el.innerHTML = TG.icon(el.getAttribute("data-icon"));
+    });
+  }
+
+  function renderPager() {
+    var pages = Math.max(1, Math.ceil(state.total / state.pageSize));
+    $("pager").hidden = state.total <= state.pageSize;
+    $("pageInfo").textContent = "第 " + state.page + " / " + pages + " 页 · 共 " + state.total + " 张";
+    $("prevBtn").disabled = state.page <= 1;
+    $("nextBtn").disabled = state.page >= pages;
+  }
+
+  function loadImages() {
+    TG.ui.loading($("listState"), "正在加载图片列表…");
+    $("imageRows").innerHTML = "";
+    $("pager").hidden = true;
+
+    api.get("/images", {
+      q: state.q,
+      source: state.source,
+      page: state.page,
+      page_size: state.pageSize
+    }).then(function (data) {
+      var items = Array.isArray(data) ? data : (data && (data.items || data.results)) || [];
+      var total = Array.isArray(data) ? data.length : (data && (data.total !== undefined ? data.total : items.length));
+      state.items = items;
+      state.total = Number(total) || 0;
+      $("statTotal").textContent = TG.num(state.total);
+      $("listHint").textContent = "共 " + TG.num(state.total) + " 张";
+      TG.ui.hide($("listState"));
+      if (!items.length) {
+        TG.ui.empty($("listState"), state.q || state.source ? "没有符合筛选条件的图片" : "还没有上传任何图片");
+      }
+      renderRows();
+      renderPager();
+    }).catch(function (error) {
+      if (error.notReady) {
+        TG.ui.error($("listState"), "图片列表接口尚未就绪（404），待 B 提供 GET /api/images");
+      } else {
+        TG.ui.error($("listState"), error.message, loadImages);
+      }
+    });
+  }
+
+  var searchTimer = null;
+  $("searchInput").addEventListener("input", function () {
+    state.q = $("searchInput").value.trim();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { state.page = 1; loadImages(); }, 300);
+  });
+  $("sourceFilter").addEventListener("change", function () {
+    state.source = $("sourceFilter").value;
+    state.page = 1;
+    loadImages();
+  });
+  $("refreshBtn").addEventListener("click", loadImages);
+  $("prevBtn").addEventListener("click", function () {
+    if (state.page > 1) { state.page -= 1; loadImages(); }
+  });
+  $("nextBtn").addEventListener("click", function () {
+    if (state.page * state.pageSize < state.total) { state.page += 1; loadImages(); }
+  });
+
+  /* ------------------------------------------------------------ 版本 */
+
+  function openVersions(imageId) {
+    var modal = $("versionModal");
+    modal.classList.add("open");
+    TG.ui.loading($("versionBody"), "正在读取版本记录…");
+    api.get("/images/" + encodeURIComponent(imageId) + "/versions")
+      .then(function (data) {
+        var items = Array.isArray(data) ? data : (data && (data.items || data.versions)) || [];
+        var body = $("versionBody");
+        body.hidden = false;
+        if (!items.length) {
+          TG.ui.empty(body, "该图片暂无版本记录");
+          return;
+        }
+        body.innerHTML = '<ul class="version-list">' + items.map(function (v, index) {
+          return "<li>" +
+            '<span class="version-tag">v' + TG.escape(v.version || (items.length - index)) + "</span>" +
+            '<div class="version-main"><b>' + TG.escape(v.filename || v.operator || "上传") + "</b>" +
+            '<span class="muted">' + fmtDate(v.created_at || v.time) + " · " +
+            TG.escape(v.operator || v.username || "—") + "</span>" +
+            (v.note ? '<span class="muted">备注：' + TG.escape(v.note) + "</span>" : "") +
+            "</div></li>";
+        }).join("") + "</ul>";
+      })
+      .catch(function (error) {
+        if (error.notReady) {
+          TG.ui.error($("versionBody"), "版本接口尚未就绪（404），待 B 提供 GET /api/images/{id}/versions");
+        } else {
+          TG.ui.error($("versionBody"), error.message);
+        }
+      });
+  }
+
+  $("versionClose").addEventListener("click", function () { $("versionModal").classList.remove("open"); });
+  $("versionModal").addEventListener("click", function (event) {
+    if (event.target === $("versionModal")) $("versionModal").classList.remove("open");
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") $("versionModal").classList.remove("open");
+  });
+
+  /* ------------------------------------------------------------ 导出 */
+
+  function loadDatasets() {
+    api.get("/datasets").then(function (data) {
+      var items = Array.isArray(data) ? data : (data && (data.items || data.datasets)) || [];
+      state.datasets = items;
+      $("statDatasets").textContent = items.length ? items.length : "0";
+      if (!items.length) {
+        $("exportField").hidden = true;
+        $("exportBtn").disabled = true;
+        $("exportBtn").title = "暂无可用数据集";
+        return;
+      }
+      $("datasetSelect").innerHTML = items.map(function (ds) {
+        var count = ds.image_count !== undefined ? ds.image_count : (ds.n_images || ds.count || 0);
+        return '<option value="' + TG.escape(ds.id || ds.dataset_id) + '">' +
+          TG.escape(ds.name || ds.id || "数据集") + "（" + TG.num(count) + " 张）" +
+          "</option>";
+      }).join("");
+      $("dsTag").textContent = "当前数据集：" + (items[0].name || items[0].id || "默认");
+    }).catch(function (error) {
+      $("statDatasets").textContent = "—";
+      $("exportField").hidden = true;
+      $("exportBtn").disabled = true;
+      $("exportBtn").title = error.notReady
+        ? "数据集列表接口尚未就绪（待 B 提供 GET /api/datasets）"
+        : error.message;
+    });
+  }
+
+  $("exportBtn").addEventListener("click", function () {
+    var id = $("datasetSelect").value;
+    if (!id) {
+      TG.toast("请选择要导出的数据集", "warn");
+      return;
+    }
+    var btn = $("exportBtn");
+    btn.disabled = true;
+    btn.classList.add("is-loading");
+    api.download("/datasets/" + encodeURIComponent(id) + "/export", null, "dataset-" + id + ".zip")
+      .then(function (filename) {
+        TG.toast("已开始下载 " + filename, "ok");
+      })
+      .catch(function (error) {
+        TG.toast(error.notReady ? "导出接口尚未就绪（404）" : error.message, "error");
+      })
+      .finally(function () {
+        btn.disabled = false;
+        btn.classList.remove("is-loading");
+      });
+  });
+
+  /* ------------------------------------------------------------ 初始化 */
+
+  $("collectedAt").value = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll("[data-icon]").forEach(function (el) {
+    if (!el.innerHTML.trim()) el.innerHTML = TG.icon(el.getAttribute("data-icon"));
+  });
+  renderChips();
+  loadImages();
+  loadDatasets();
+})();
+</script>
+</body>
+</html>
