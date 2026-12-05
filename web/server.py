@@ -596,7 +596,7 @@ def create_app(static_dir: Path) -> FastAPI:
     def dataset_export(dataset_id: int, format: str = "zip", split: str = "train",
                        version: Optional[str] = None,
                        tg_sid: Optional[str] = Cookie(default=None)) -> Response:
-        _require_user(tg_sid)
+        _require_admin(tg_sid)
         ds = next((d for d in db.list_datasets() if int(d["id"]) == dataset_id), None)
         if ds is None:
             raise HTTPException(404, "数据集不存在")
