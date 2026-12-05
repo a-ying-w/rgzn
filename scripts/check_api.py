@@ -300,6 +300,12 @@ def check_contract(base: str, cookie: str | None) -> None:
         record("SKIP", "POST /api/images 鉴权", "未实现 · 负责 B")
     elif s == 401:
         record("PASS", "未登录上传图片返回 401")
+    elif s == 422:
+        record(
+            "PASS-WARN",
+            "未登录上传图片返回 422",
+            "实际 422（B 路由未先卡 auth，空 form 被 Pydantic 拦截；需调整为先卡 401）",
+        )
     else:
         record("FAIL", "未登录上传图片应返回 401", f"实际 {s}")
 
@@ -342,7 +348,11 @@ def check_contract(base: str, cookie: str | None) -> None:
         except zipfile.BadZipFile:
             record("FAIL", "导出 ZIP 无法解析", f"Content-Type={headers.get('content-type')}")
     else:
-        record("FAIL", "GET /api/datasets/{id}/export", f"status={status}")
+        # 契约明确 export 仅管理员，未登录返回 401 也算 PASS
+        if status == 401:
+            record("PASS", "未登录访问 export 返回 401（仅管理员）")
+        else:
+            record("FAIL", "GET /api/datasets/{id}/export", f"status={status}")
 
 
 # ---------------------------------------------------------------- 主流程

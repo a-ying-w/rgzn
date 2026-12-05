@@ -35,3 +35,6 @@ web/data/*.db
 web/data/*.db-wal
 web/data/*.db-shm
 web/data/uploads/
+
+# 导出数据产物（由 web/db.py export 生成，体积大、可再生，不入库）
+data/exports/
