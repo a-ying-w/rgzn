@@ -325,34 +325,47 @@ def check_contract(base: str, cookie: str | None) -> None:
     else:
         record("FAIL", "未登录激活模型应返回 401", f"实际 {s}")
 
-    # 6) 数据导出：校验能否直接作为训练输入
+    # 6) 数据导出：契约 3 要求 匿名 401 / 普通用户 403 / 管理员 200
     if dataset_id is None:
         record("SKIP", "GET /api/datasets/{id}/export", "数据集为空，待有数据后验证")
         return
-    status, payload, headers = call(base, "GET", f"/api/datasets/{dataset_id}/export", timeout=120)
+    status, payload, _ = call(base, "GET", f"/api/datasets/{dataset_id}/export", timeout=120)
     if is_unimplemented(status, payload):
         record("SKIP", "GET /api/datasets/{id}/export", "未实现 · 负责 B")
-    elif status == 200 and isinstance(payload, (bytes, bytearray)):
-        try:
-            zf = zipfile.ZipFile(io.BytesIO(payload))
-            names = set(zf.namelist())
-            need = {"train.csv", "val.csv", "test.csv"}
-            if not need.issubset(names):
-                record("FAIL", "导出 ZIP 结构", f"缺 {sorted(need - names)}")
-            else:
-                header = zf.read("train.csv").decode("utf-8-sig").splitlines()[0].strip()
-                if header == "path,class_name,group_id":
-                    record("PASS", "导出 ZIP 可直接作为 --split-dir 使用")
-                else:
-                    record("FAIL", "导出 CSV 列名不符", f"实际表头 {header}")
-        except zipfile.BadZipFile:
-            record("FAIL", "导出 ZIP 无法解析", f"Content-Type={headers.get('content-type')}")
+    elif status != 401:
+        record("FAIL", "未登录导出应返回 401", f"实际 {status}")
     else:
-        # 契约明确 export 仅管理员，未登录返回 401 也算 PASS
-        if status == 401:
-            record("PASS", "未登录访问 export 返回 401（仅管理员）")
+        record("PASS", "未登录导出返回 401（仅管理员）")
+        if cookie:
+            s2, _, _ = call(base, "GET", f"/api/datasets/{dataset_id}/export",
+                            cookie=cookie, timeout=120)
+            if s2 == 403:
+                record("PASS", "普通用户导出返回 403")
+            else:
+                record("FAIL", "普通用户导出应返回 403", f"实际 {s2}")
+        admin_cookie = login(base, "admin", "admin123")
+        if not admin_cookie:
+            record("SKIP", "导出 ZIP 结构", "admin 登录失败，无法校验")
         else:
-            record("FAIL", "GET /api/datasets/{id}/export", f"status={status}")
+            s3, payload, headers = call(base, "GET", f"/api/datasets/{dataset_id}/export",
+                                        cookie=admin_cookie, timeout=120)
+            if s3 != 200 or not isinstance(payload, (bytes, bytearray)):
+                record("FAIL", "管理员导出应返回 ZIP", f"status={s3}")
+            else:
+                try:
+                    zf = zipfile.ZipFile(io.BytesIO(payload))
+                    names = set(zf.namelist())
+                    need = {"train.csv", "val.csv", "test.csv"}
+                    if not need.issubset(names):
+                        record("FAIL", "导出 ZIP 结构", f"缺 {sorted(need - names)}")
+                    else:
+                        header = zf.read("train.csv").decode("utf-8-sig").splitlines()[0].strip()
+                        if header == "path,class_name,group_id":
+                            record("PASS", "导出 ZIP 可直接作为 --split-dir 使用")
+                        else:
+                            record("FAIL", "导出 CSV 列名不符", f"实际表头 {header}")
+                except zipfile.BadZipFile:
+                    record("FAIL", "导出 ZIP 无法解析", f"Content-Type={headers.get('content-type')}")
 
 
 # ---------------------------------------------------------------- 主流程

@@ -34,7 +34,7 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
-from fastapi import Cookie, FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
+from fastapi import Cookie, Depends, FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, JSONResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
@@ -130,6 +130,11 @@ def _require_admin(sid: str | None) -> dict:
     if user.get("role") != "admin":
         raise HTTPException(403, "需要管理员权限")
     return user
+
+
+def _require_user_dep(tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+    """作为依赖先执行鉴权，避免未登录请求在解析 multipart 时先返回 422。"""
+    return _require_user(tg_sid)
 
 
 def _save_upload(raw: bytes, filename: str) -> dict:
@@ -449,14 +454,12 @@ def create_app(static_dir: Path) -> FastAPI:
 
     # ---------------------------------------------------------------- 图片上传（契约 5.1）
 
-    @app.post("/api/images")
+    @app.post("/api/images", dependencies=[Depends(_require_user_dep)])
     async def images_upload(file: UploadFile = File(...),
                             source: Optional[str] = Form(default=None),
                             captured_at: Optional[str] = Form(default=None),
-                            note: Optional[str] = Form(default=None),
-                            tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+                            note: Optional[str] = Form(default=None)) -> dict:
         # 采集入口强制登录：匿名上传无归属人，会污染统计 / 导出 / 训练集（契约要求，匿名 401）
-        _require_user(tg_sid)
         raw = await file.read()
         if not raw:
             raise HTTPException(400, "空文件")
@@ -593,7 +596,7 @@ def create_app(static_dir: Path) -> FastAPI:
     def dataset_export(dataset_id: int, format: str = "zip", split: str = "train",
                        version: Optional[str] = None,
                        tg_sid: Optional[str] = Cookie(default=None)) -> Response:
-        _require_user(tg_sid)
+        _require_admin(tg_sid)
         ds = next((d for d in db.list_datasets() if int(d["id"]) == dataset_id), None)
         if ds is None:
             raise HTTPException(404, "数据集不存在")
