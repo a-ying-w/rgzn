@@ -1,8 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="api-base" content="/api">
 <title>批量识别 · TomatoGuard</title>
 <meta name="description" content="一次上传多张番茄叶片图片，批量识别并导出结果 CSV。">
 <link rel="stylesheet" href="assets/css/tokens.css">
@@ -91,6 +92,7 @@
 
 <footer id="siteFooter"></footer>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/api.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -190,8 +192,7 @@
     var fd = new FormData();
     fd.append("file", item.file, item.file.name);
     var started = performance.now();
-    return fetch("api/predict", { method: "POST", body: fd })
-      .then(function (r) { return r.json().then(function (b) { if (!r.ok) throw new Error(b.detail || "失败"); return b; }); })
+    return TG.api.upload("/predict", fd)
       .then(function (data) {
         item.state = "done";
         results.push({ ok: true, name: item.file.name, thumb: item.url, data: data, ms: data.inference_ms });
