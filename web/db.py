@@ -605,7 +605,8 @@ def update_image_class(image_id: int, class_name: str, *, db_path=None) -> dict[
 
 
 def list_images(dataset_name: str | None = None, *, class_name: str | None = None,
-                split: str | None = None, limit: int = 100, offset: int = 0,
+                split: str | None = None, q: str | None = None,
+                limit: int = 100, offset: int = 0,
                 db_path=None) -> list[dict[str, Any]]:
     sql = "SELECT i.* FROM images i"
     params: list[Any] = []
@@ -620,12 +621,56 @@ def list_images(dataset_name: str | None = None, *, class_name: str | None = Non
     if split:
         where.append("i.split = ?")
         params.append(split)
+    if q:
+        where.append("i.rel_path LIKE ?")
+        params.append(f"%{q}%")
     if where:
         sql += " WHERE " + " AND ".join(where)
     sql += " ORDER BY i.id LIMIT ? OFFSET ?"
     params += [limit, offset]
     with connect(db_path) as conn:
         return _rows(conn.execute(sql, params))
+
+
+def count_images(dataset_name: str | None = None, *, class_name: str | None = None,
+                 split: str | None = None, q: str | None = None,
+                 db_path=None) -> int:
+    """与 list_images 同样的过滤条件，返回总数（分页用）。"""
+    sql = "SELECT COUNT(*) FROM images i"
+    params: list[Any] = []
+    if dataset_name:
+        sql += (" JOIN dataset_images di ON di.image_id = i.id "
+                "JOIN datasets d ON d.id = di.dataset_id AND d.name = ?")
+        params.append(dataset_name)
+    where = []
+    if class_name:
+        where.append("i.class_name = ?")
+        params.append(class_name)
+    if split:
+        where.append("i.split = ?")
+        params.append(split)
+    if q:
+        where.append("i.rel_path LIKE ?")
+        params.append(f"%{q}%")
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    with connect(db_path) as conn:
+        return int(conn.execute(sql, params).fetchone()[0])
+
+
+def annotation_class_stats(dataset_name: str = DEFAULT_DATASET, *, db_path=None) -> list[dict[str, Any]]:
+    """按标注结果统计类别分布（只统计已提交且标签属于六类的记录）。"""
+    with connect(db_path) as conn:
+        ds = conn.execute("SELECT id FROM datasets WHERE name = ?", (dataset_name,)).fetchone()
+        if ds is None:
+            return []
+        rows = conn.execute(
+            "SELECT label AS class_name, COUNT(*) AS count FROM annotations "
+            "WHERE dataset_id = ? AND label IS NOT NULL AND label IN "
+            "(?, ?, ?, ?, ?, ?) GROUP BY label ORDER BY count DESC, label",
+            (int(ds["id"]), *CLASSES),
+        ).fetchall()
+        return [{"class_name": r["class_name"], "count": int(r["count"])} for r in rows]
 
 
 # ---------------------------------------------------------------- 盲标 / 复审 / 统计
