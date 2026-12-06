@@ -400,6 +400,39 @@ def create_app(static_dir: Path) -> FastAPI:
         ]
         return {"ok": True, "items": items}
 
+    @app.get("/api/history/{prediction_id}")
+    def history_detail(prediction_id: int, tg_sid: Optional[str] = Cookie(default=None)) -> dict:
+        user = _require_user(tg_sid)
+        item = db.get_prediction(prediction_id)
+        if item is None:
+            raise HTTPException(404, "预测记录不存在")
+        if int(item["user_id"]) != int(user["id"]):
+            raise HTTPException(403, "无权查看他人的预测记录")
+        try:
+            top3 = json.loads(item.get("top3_json") or "[]")
+        except (TypeError, ValueError):
+            top3 = []
+        return {
+            "ok": True,
+            "item": {
+                "prediction_id": item["id"],
+                "filename": item.get("filename") or "",
+                "sha256": item.get("sha256"),
+                "image_id": item.get("image_id"),
+                "image_url": f"/api/images/{item['image_id']}/file" if item.get("image_id") else None,
+                "top1": {
+                    "class_name": item["top1_class"],
+                    "cn": CLASS_CN.get(item["top1_class"], item["top1_class"]),
+                    "prob": item["top1_prob"],
+                },
+                "top3": top3,
+                "model": item.get("model_name") or "",
+                "model_version": item.get("model_version"),
+                "inference_ms": item.get("inference_ms"),
+                "created_at": item["created_at"],
+            },
+        }
+
     @app.delete("/api/history/{prediction_id}")
     def history_delete(prediction_id: int, tg_sid: Optional[str] = Cookie(default=None)) -> dict:
         user = _require_user(tg_sid)
@@ -453,6 +486,66 @@ def create_app(static_dir: Path) -> FastAPI:
         return {"ok": True, "active_id": model_id}
 
     # ---------------------------------------------------------------- 图片上传（契约 5.1）
+
+    # ---------------------------------------------------------------- 图片列表 / 版本（契约 5.1）
+    # 说明：C 岗前端（数据管理页）需要列表与版本接口；此处按契约字段补齐，
+    # versions 目前没有独立版本表，按"同一 sha256 的去重记录 = 1 个版本"返回。
+
+    def _image_item(row: dict) -> dict:
+        rel = str(row.get("rel_path") or "")
+        filename = rel.rsplit("/", 1)[-1]
+        image_id = int(row["id"])
+        return {
+            "id": image_id,
+            "filename": filename,
+            "sha256": row.get("sha256"),
+            "class_name": row.get("class_name"),
+            "cn": CLASS_CN.get(row.get("class_name") or "", ""),
+            "split": row.get("split"),
+            "source": row.get("label_source") or "",
+            "captured_at": None,
+            "note": "",
+            "size_bytes": row.get("size_bytes") or 0,
+            "created_at": row.get("created_at"),
+            "thumb_url": f"/api/images/{image_id}/file",
+            "version_count": 1,
+        }
+
+    @app.get("/api/images", dependencies=[Depends(_require_user_dep)])
+    def images_list(q: Optional[str] = None, class_name: Optional[str] = None,
+                    split: Optional[str] = None, page: int = 1, page_size: int = 20) -> dict:
+        page = max(1, int(page))
+        page_size = max(1, min(200, int(page_size)))
+        offset = (page - 1) * page_size
+        rows = db.list_images(db.DEFAULT_DATASET, class_name=class_name, split=split, q=q,
+                              limit=page_size, offset=offset)
+        total = db.count_images(db.DEFAULT_DATASET, class_name=class_name, split=split, q=q)
+        return {"ok": True, "items": [_image_item(r) for r in rows],
+                "total": total, "page": page, "page_size": page_size}
+
+    @app.get("/api/images/{image_id}", dependencies=[Depends(_require_user_dep)])
+    def images_detail(image_id: int) -> dict:
+        row = db.get_image(image_id)
+        if row is None:
+            raise HTTPException(404, "图片不存在")
+        return {"ok": True, "item": _image_item(row)}
+
+    @app.get("/api/images/{image_id}/versions", dependencies=[Depends(_require_user_dep)])
+    def images_versions(image_id: int) -> dict:
+        row = db.get_image(image_id)
+        if row is None:
+            raise HTTPException(404, "图片不存在")
+        item = _image_item(row)
+        # 无独立版本表：同一图片只保留一个版本记录，字段对齐契约，避免前端报错
+        versions = [{
+            "version": 1,
+            "filename": item["filename"],
+            "operator": item["source"] or "系统导入",
+            "note": "同一 SHA-256 去重后的唯一版本",
+            "created_at": item["created_at"],
+            "thumb_url": item["thumb_url"],
+        }]
+        return {"ok": True, "items": versions}
 
     @app.post("/api/images", dependencies=[Depends(_require_user_dep)])
     async def images_upload(file: UploadFile = File(...),
@@ -563,11 +656,10 @@ def create_app(static_dir: Path) -> FastAPI:
             "conflicts": s["conflict_pending"],
             "reviewed": s["reviewed"],
             "corrected": s["corrected"],
-            # A 的 annotation_stats 已提供 invalid / uncertain / by_slot；
-            # by_class 明细仍按契约字段返回空值，待数据函数补齐后再填（不回退成假数据）
+            # by_class：按已提交标注的类别分布统计（真实数据，不做估算）
             "invalid": s.get("invalid", 0),
             "uncertain": s.get("uncertain", 0),
-            "by_class": s.get("by_class", []),
+            "by_class": s.get("by_class") or db.annotation_class_stats(db.DEFAULT_DATASET),
             "by_slot": s.get("by_slot", []),
             "agreement_rate": s.get("agreement_rate", 0.0),
             "updated_at": _now_iso(),
