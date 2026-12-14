@@ -1,0 +1,614 @@
+path,class_name,group_id
+test/Tomato Early blight leaf/039b47d574bc4bb8a14259a1cd96a741.jpg,Tomato___Early_blight,Tomato___Early_blight_g0000
+test/Tomato Early blight leaf/100983448.jpg,Tomato___Early_blight,Tomato___Early_blight_g0001
+test/Tomato Early blight leaf/1234080-Early-Blight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0002
+test/Tomato Early blight leaf/Shoemaker_7068.JPG.jpg,Tomato___Early_blight,Tomato___Early_blight_g0003
+test/Tomato Early blight leaf/bugs-and-blight-061.jpg,Tomato___Early_blight,Tomato___Early_blight_g0004
+test/Tomato Early blight leaf/dscn3175.jpg,Tomato___Early_blight,Tomato___Early_blight_g0005
+test/Tomato Early blight leaf/early_blight1-150x150.jpg,Tomato___Early_blight,Tomato___Early_blight_g0006
+test/Tomato Early blight leaf/earlyblight21_.jpg,Tomato___Early_blight,Tomato___Early_blight_g0007
+test/Tomato Early blight leaf/tomato_early-blight_01_zoom.jpg,Tomato___Early_blight,Tomato___Early_blight_g0008
+test/Tomato Septoria leaf spot/0.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0000
+test/Tomato Septoria leaf spot/2STEM.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0001
+test/Tomato Septoria leaf spot/2septoria-tomato.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0002
+test/Tomato Septoria leaf spot/55830b60a7cf2.image.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0003
+test/Tomato Septoria leaf spot/6134794031202304.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0004
+test/Tomato Septoria leaf spot/636227737977191231-septoria-leaf-spot-VT.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0005
+test/Tomato Septoria leaf spot/6447731_orig.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0006
+test/Tomato Septoria leaf spot/7-17-Photo3_Septoria-MARY.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0007
+test/Tomato Septoria leaf spot/RARZ4.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0008
+test/Tomato Septoria leaf spot/early-blight-septoria-ls-fig-3.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0009
+test/Tomato Septoria leaf spot/sept4disease-019.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0010
+test/Tomato leaf bacterial spot/%2320+Bacterial+Spot+and+Speck.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0000
+test/Tomato leaf bacterial spot/07.17.18-Common_Tomato_Diseases_Canker-258x300.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0001
+test/Tomato leaf bacterial spot/Bacterial_spots563.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0002
+test/Tomato leaf bacterial spot/Tom_Bact3.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0003
+test/Tomato leaf bacterial spot/Tom_Bact7.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0004
+test/Tomato leaf bacterial spot/Tomato%2BBacterial%2BSpot%2Bon%2BLeaves.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0005
+test/Tomato leaf bacterial spot/bact-spot-fig-1.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0006
+test/Tomato leaf bacterial spot/tomato_V8.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0007
+test/Tomato leaf bacterial spot/tomato_bacterial-speck_01_zoom.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0008
+test/Tomato leaf late blight/110822-206-Tomato-blight.jpg,Tomato___Late_blight,Tomato___Late_blight_g0000
+test/Tomato leaf late blight/18c.jpg,Tomato___Late_blight,Tomato___Late_blight_g0001
+test/Tomato leaf late blight/636368370164094909-late-blight-15-.jpg,Tomato___Late_blight,Tomato___Late_blight_g0002
+test/Tomato leaf late blight/70.jpg,Tomato___Late_blight,Tomato___Late_blight_g0003
+test/Tomato leaf late blight/E%29Tomato-late-blight-foliar.jpg,Tomato___Late_blight,Tomato___Late_blight_g0004
+test/Tomato leaf late blight/IMG_5808.jpg,Tomato___Late_blight,Tomato___Late_blight_g0005
+test/Tomato leaf late blight/LateBlt09_06.jpg,Tomato___Late_blight,Tomato___Late_blight_g0006
+test/Tomato leaf late blight/dsc_8148cs.jpg,Tomato___Late_blight,Tomato___Late_blight_g0007
+test/Tomato leaf late blight/image.jpg,Tomato___Late_blight,Tomato___Late_blight_g0008
+test/Tomato leaf late blight/late_blight_tomato_leaf_spore1x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0009
+test/Tomato leaf/1684.jpg,Tomato___healthy,Tomato___healthy_g0000
+test/Tomato leaf/2013-08-20-06.jpg,Tomato___healthy,Tomato___healthy_g0001
+test/Tomato leaf/90e2c0.jpg,Tomato___healthy,Tomato___healthy_g0002
+test/Tomato leaf/DSCN1015.JPG.jpg,Tomato___healthy,Tomato___healthy_g0003
+test/Tomato leaf/IMG_1246.jpg,Tomato___healthy,Tomato___healthy_g0004
+test/Tomato leaf/Tomato59.JPG.jpg,Tomato___healthy,Tomato___healthy_g0005
+test/Tomato leaf/Tomato_leaf.jpg,Tomato___healthy,Tomato___healthy_g0006
+test/Tomato leaf/main-qimg-d9c2a93f60568485c989670d9bbf703b.jpg,Tomato___healthy,Tomato___healthy_g0007
+test/Tomato mold leaf/49%20Leafmold%20Bottom.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0000
+test/Tomato mold leaf/50%20Leafmold%20Top.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0001
+test/Tomato mold leaf/BIGSD.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0002
+test/Tomato mold leaf/black_leaf_mold_in_zina_tina.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0003
+test/Tomato mold leaf/dscn6689.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0004
+test/Tomato mold leaf/fungus-univ-of-minnesoeta.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0005
+train/Tomato Early blight leaf/100_46341.jpg,Tomato___Early_blight,Tomato___Early_blight_g0009
+train/Tomato Early blight leaf/1058_0.jpeg_itok=OQkdtxgv.jpg,Tomato___Early_blight,Tomato___Early_blight_g0010
+train/Tomato Early blight leaf/126689-004-D622CD2F.jpg,Tomato___Early_blight,Tomato___Early_blight_g0011
+train/Tomato Early blight leaf/12July_mwnews_3-C.jpg,Tomato___Early_blight,Tomato___Early_blight_g0012
+train/Tomato Early blight leaf/1576389-early%20blight%20symptoms.jpg,Tomato___Early_blight,Tomato___Early_blight_g0013
+train/Tomato Early blight leaf/20020531-early%20blight%20%20starts%20on%20lower%20leaves.jpg,Tomato___Early_blight,Tomato___Early_blight_g0014
+train/Tomato Early blight leaf/20080526-_DSC4211.jpg,Tomato___Early_blight,Tomato___Early_blight_g0015
+train/Tomato Early blight leaf/2373320.jpg,Tomato___Early_blight,Tomato___Early_blight_g0016
+train/Tomato Early blight leaf/30053_original.jpg,Tomato___Early_blight,Tomato___Early_blight_g0017
+train/Tomato Early blight leaf/3606630.jpg,Tomato___Early_blight,Tomato___Early_blight_g0018
+train/Tomato Early blight leaf/5086-early.jpg,Tomato___Early_blight,Tomato___Early_blight_g0019
+train/Tomato Early blight leaf/8%20mistakes%204.jpg,Tomato___Early_blight,Tomato___Early_blight_g0020
+train/Tomato Early blight leaf/8950022d45978228d5e44a35183efdb9--tomatoes-dyi.jpg,Tomato___Early_blight,Tomato___Early_blight_g0021
+train/Tomato Early blight leaf/BCH%20medium%20thumbnail%20for%20upload%20%2836%29.jpg,Tomato___Early_blight,Tomato___Early_blight_g0022
+train/Tomato Early blight leaf/Diseased-Tomato-Plant.jpg,Tomato___Early_blight,Tomato___Early_blight_g0023
+train/Tomato Early blight leaf/EBTomato.jpg,Tomato___Early_blight,Tomato___Early_blight_g0024
+train/Tomato Early blight leaf/Early+Blight+-+Tomatoes.jpg,Tomato___Early_blight,Tomato___Early_blight_g0025
+train/Tomato Early blight leaf/Early-bligh_t.jpg,Tomato___Early_blight,Tomato___Early_blight_g0026
+train/Tomato Early blight leaf/Early-blight-660x440.jpg,Tomato___Early_blight,Tomato___Early_blight_g0027
+train/Tomato Early blight leaf/Early-blight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0026
+train/Tomato Early blight leaf/Early_Blight_of_Tomato1687.jpg,Tomato___Early_blight,Tomato___Early_blight_g0028
+train/Tomato Early blight leaf/Early_blight_1.jpg_1376579808.jpg,Tomato___Early_blight,Tomato___Early_blight_g0029
+train/Tomato Early blight leaf/FS547-2-big.jpg,Tomato___Early_blight,Tomato___Early_blight_g0030
+train/Tomato Early blight leaf/IMG_0591.jpg,Tomato___Early_blight,Tomato___Early_blight_g0031
+train/Tomato Early blight leaf/IMG_2436w.jpg,Tomato___Early_blight,Tomato___Early_blight_g0032
+train/Tomato Early blight leaf/MPC105550.jpg.rendition.largest.ss.jpg,Tomato___Early_blight,Tomato___Early_blight_g0033
+train/Tomato Early blight leaf/Original_e-blight.JPG.rend.hgtvcom.966.725.jpeg.jpg,Tomato___Early_blight,Tomato___Early_blight_g0034
+train/Tomato Early blight leaf/Tomato%20early%20blight%20target%20like%20leaf%20spot.jpg,Tomato___Early_blight,Tomato___Early_blight_g0035
+train/Tomato Early blight leaf/Tomato-Alternaria-Early-Blight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0036
+train/Tomato Early blight leaf/Tomato-Early-Blight-Leaf-Examples-Cornell-University.jpg,Tomato___Early_blight,Tomato___Early_blight_g0037
+train/Tomato Early blight leaf/Tomato-Early-Blight-Leaves-Cornell-University.jpg,Tomato___Early_blight,Tomato___Early_blight_g0038
+train/Tomato Early blight leaf/Tomato-Early-Blight-e1513806873934.jpg,Tomato___Early_blight,Tomato___Early_blight_g0039
+train/Tomato Early blight leaf/Tomato-Early-Blight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0040
+train/Tomato Early blight leaf/Tomato-blight-large.jpg,Tomato___Early_blight,Tomato___Early_blight_g0041
+train/Tomato Early blight leaf/Tomato-diseases-prevention-treatment.-Early-blight..jpg,Tomato___Early_blight,Tomato___Early_blight_g0042
+train/Tomato Early blight leaf/Tomato-early-blight_1_1-12wmver.jpg,Tomato___Early_blight,Tomato___Early_blight_g0043
+train/Tomato Early blight leaf/august-11-early-leaf-blight-single-leaf.jpg,Tomato___Early_blight,Tomato___Early_blight_g0044
+train/Tomato Early blight leaf/b54d0e40027ff5e90e8ba7e1e9abf9bd--garden-guide-garden-ideas.jpg,Tomato___Early_blight,Tomato___Early_blight_g0045
+train/Tomato Early blight leaf/blog_early_blight_628.jpg,Tomato___Early_blight,Tomato___Early_blight_g0046
+train/Tomato Early blight leaf/confused-bacterial-canker-early-blight-zoom.JPG.jpg,Tomato___Early_blight,Tomato___Early_blight_g0047
+train/Tomato Early blight leaf/droppedImage_3-1.jpg,Tomato___Early_blight,Tomato___Early_blight_g0048
+train/Tomato Early blight leaf/dscn3168.jpg,Tomato___Early_blight,Tomato___Early_blight_g0049
+train/Tomato Early blight leaf/ealryblight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0050
+train/Tomato Early blight leaf/early%20blight%20%283%29.jpg_itok=UMYWI0xr.jpg,Tomato___Early_blight,Tomato___Early_blight_g0051
+train/Tomato Early blight leaf/early%20blight%20%284%29.jpg_itok=gfK5C193.jpg,Tomato___Early_blight,Tomato___Early_blight_g0052
+train/Tomato Early blight leaf/early-blight-2x.jpg,Tomato___Early_blight,Tomato___Early_blight_g0053
+train/Tomato Early blight leaf/early-blight-closeup-sm.jpg,Tomato___Early_blight,Tomato___Early_blight_g0054
+train/Tomato Early blight leaf/early-blight-in-high-tunnel-tomatoes-19tm74h.jpg,Tomato___Early_blight,Tomato___Early_blight_g0055
+train/Tomato Early blight leaf/early-blight-in-tomatoes.jpg,Tomato___Early_blight,Tomato___Early_blight_g0056
+train/Tomato Early blight leaf/early-blight-of-tomato-tomato-1.jpg,Tomato___Early_blight,Tomato___Early_blight_g0057
+train/Tomato Early blight leaf/early-blight-or-target-spot-alternaria-solani-lesions-on-a-tomato-BH3TH0.jpg,Tomato___Early_blight,Tomato___Early_blight_g0058
+train/Tomato Early blight leaf/early-blight-or-target-spot-alternaria-solani-lesions-on-a-tomato-BY9J8R.jpg,Tomato___Early_blight,Tomato___Early_blight_g0059
+train/Tomato Early blight leaf/early-blight-pp-labeled_orig.jpg,Tomato___Early_blight,Tomato___Early_blight_g0018
+train/Tomato Early blight leaf/early-blight1.jpg,Tomato___Early_blight,Tomato___Early_blight_g0060
+train/Tomato Early blight leaf/early-tomato-blight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0061
+train/Tomato Early blight leaf/early_blight_spots_l.jpg,Tomato___Early_blight,Tomato___Early_blight_g0062
+train/Tomato Early blight leaf/early_blight_tomato.jpg,Tomato___Early_blight,Tomato___Early_blight_g0063
+train/Tomato Early blight leaf/earlyblight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0064
+train/Tomato Early blight leaf/earlyblightpotato.jpg,Tomato___Early_blight,Tomato___Early_blight_g0065
+train/Tomato Early blight leaf/earlyblightresize.jpg,Tomato___Early_blight,Tomato___Early_blight_g0066
+train/Tomato Early blight leaf/earlyblighttomato.jpg,Tomato___Early_blight,Tomato___Early_blight_g0067
+train/Tomato Early blight leaf/ebleafb.jpg,Tomato___Early_blight,Tomato___Early_blight_g0068
+train/Tomato Early blight leaf/eblight5.jpg,Tomato___Early_blight,Tomato___Early_blight_g0069
+train/Tomato Early blight leaf/gn201410308259997ar-jpg.jpg,Tomato___Early_blight,Tomato___Early_blight_g0070
+train/Tomato Early blight leaf/halleck_tomato_earlyblight__inline-half.jpg,Tomato___Early_blight,Tomato___Early_blight_g0071
+train/Tomato Early blight leaf/p1020083cs.jpg,Tomato___Early_blight,Tomato___Early_blight_g0072
+train/Tomato Early blight leaf/p1020084s.jpg,Tomato___Early_blight,Tomato___Early_blight_g0073
+train/Tomato Early blight leaf/spotonleaf1.jpg,Tomato___Early_blight,Tomato___Early_blight_g0074
+train/Tomato Early blight leaf/tomato-blight-phytophthora-infestans-early-stages-on-tomato-plant-b5n952.jpg,Tomato___Early_blight,Tomato___Early_blight_g0075
+train/Tomato Early blight leaf/tomato-blight-soil-treatment-early-tomato-blight-in-a-microcosm-lower-leaves-curl-up-and-die-bulls-eye-lesions-tomato-fungus-soil-treatment.jpg,Tomato___Early_blight,Tomato___Early_blight_g0076
+train/Tomato Early blight leaf/tomato-early-blight-1.jpg,Tomato___Early_blight,Tomato___Early_blight_g0077
+train/Tomato Early blight leaf/tomato_D2b-Early-blight---RPitblado_zoom.jpg,Tomato___Early_blight,Tomato___Early_blight_g0047
+train/Tomato Early blight leaf/tomato_blight_early.jpg,Tomato___Early_blight,Tomato___Early_blight_g0078
+train/Tomato Early blight leaf/tomato_early-blight_02_zoom.jpg,Tomato___Early_blight,Tomato___Early_blight_g0079
+train/Tomato Early blight leaf/tomato_early-blight_03_zoom.jpg,Tomato___Early_blight,Tomato___Early_blight_g0080
+train/Tomato Early blight leaf/tomato_q1hq-early-blight-5052_zoom.jpg,Tomato___Early_blight,Tomato___Early_blight_g0081
+train/Tomato Early blight leaf/tomatoblight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0024
+train/Tomato Early blight leaf/tomatoearlyblight.jpg,Tomato___Early_blight,Tomato___Early_blight_g0082
+train/Tomato Early blight leaf/web1_copy_early-blight-6-_0.jpg,Tomato___Early_blight,Tomato___Early_blight_g0083
+train/Tomato Septoria leaf spot/128110613-56a6d3633df78cf7729070ad.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0011
+train/Tomato Septoria leaf spot/140714+%2811%29.JPG.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0012
+train/Tomato Septoria leaf spot/1b.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0013
+train/Tomato Septoria leaf spot/1c421500ddd390c90596ad2cf12d5429.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0014
+train/Tomato Septoria leaf spot/2010-jul-5-jul-9-03.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0015
+train/Tomato Septoria leaf spot/20100824septoria.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0016
+train/Tomato Septoria leaf spot/2014-08-27%2B-%2BCloser%2BView%2Bof%2BSeptoria%2BLeaf%2BSpot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0017
+train/Tomato Septoria leaf spot/20809116-standard.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0018
+train/Tomato Septoria leaf spot/28018723549_3a16c1467b_b.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0019
+train/Tomato Septoria leaf spot/3-septoria-leaf-blight-n.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0020
+train/Tomato Septoria leaf spot/32-Septoria-leaf-spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0021
+train/Tomato Septoria leaf spot/3893.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0022
+train/Tomato Septoria leaf spot/46-Septoria-leaf-spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0023
+train/Tomato Septoria leaf spot/4853086777_bc41d29801.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0024
+train/Tomato Septoria leaf spot/49-Septoria-leaf-spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0025
+train/Tomato Septoria leaf spot/5008922249_880e15c21f.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0026
+train/Tomato Septoria leaf spot/5315825271570432-600x272.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0027
+train/Tomato Septoria leaf spot/5315825271570432.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0028
+train/Tomato Septoria leaf spot/5336411888680960-600x272.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0029
+train/Tomato Septoria leaf spot/5454635393351680.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0030
+train/Tomato Septoria leaf spot/5516100468998144-600x272.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0031
+train/Tomato Septoria leaf spot/5516100468998144.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0032
+train/Tomato Septoria leaf spot/5579e3247db73.image.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0033
+train/Tomato Septoria leaf spot/5775225744523264-600x272.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0034
+train/Tomato Septoria leaf spot/5775225744523264.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0035
+train/Tomato Septoria leaf spot/5866245865865216.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0036
+train/Tomato Septoria leaf spot/5c77186a4ea326e5495c9d03cd89ce16.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0037
+train/Tomato Septoria leaf spot/6+1+09+019.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0038
+train/Tomato Septoria leaf spot/6078710516023296-600x272.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0039
+train/Tomato Septoria leaf spot/6078710516023296.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0040
+train/Tomato Septoria leaf spot/6134794031202304-600x272.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0041
+train/Tomato Septoria leaf spot/6242739939180544.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0042
+train/Tomato Septoria leaf spot/6336392950972416.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0043
+train/Tomato Septoria leaf spot/66e7583ebe11cf0bd06435e4167bd4fd.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0044
+train/Tomato Septoria leaf spot/BCH%20medium%20thumbnail%20for%20upload%20%2861%29.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0045
+train/Tomato Septoria leaf spot/Bean-rust-on-leaves.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0046
+train/Tomato Septoria leaf spot/EPP-7625Fig-5-143x300.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0047
+train/Tomato Septoria leaf spot/IMG_0312_original.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0048
+train/Tomato Septoria leaf spot/IMG_0863_1500x1500%253E.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0049
+train/Tomato Septoria leaf spot/IMG_3175.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0050
+train/Tomato Septoria leaf spot/IMG_4452_1500x1500%253E.JPG_1407883119.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0051
+train/Tomato Septoria leaf spot/Leaf%20spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0052
+train/Tomato Septoria leaf spot/MPC105550.jpg.rendition.largest.550.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0053
+train/Tomato Septoria leaf spot/PHOTO_1333642732277.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0054
+train/Tomato Septoria leaf spot/PHOTO_1333642740144.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0055
+train/Tomato Septoria leaf spot/Sept9-300x225.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0056
+train/Tomato Septoria leaf spot/Septoria%2Bleaf%2Bspot.tomato.JPG.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0057
+train/Tomato Septoria leaf spot/Septoria+Leaf+Spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0058
+train/Tomato Septoria leaf spot/Septoria-461x346.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0059
+train/Tomato Septoria leaf spot/Septoria-Tomato.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0060
+train/Tomato Septoria leaf spot/Septoria-leaf-spot-hc.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0061
+train/Tomato Septoria leaf spot/Septoria-leaf-spot-on-tomato-FOR-WEB.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0062
+train/Tomato Septoria leaf spot/SeptoriaLeaf_T3.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0063
+train/Tomato Septoria leaf spot/SeptoriaTomato-B.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0064
+train/Tomato Septoria leaf spot/Septoria_Leaf_Spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0065
+train/Tomato Septoria leaf spot/Septoria_Leaf_Spot_of_Tomato186.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0066
+train/Tomato Septoria leaf spot/Septoria_Leaf_Spot_of_Tomato187.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0067
+train/Tomato Septoria leaf spot/Septoria_Leaf_Spot_of_Tomato2241-450x300.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0068
+train/Tomato Septoria leaf spot/Septoria_leaf_spot_tomato.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0069
+train/Tomato Septoria leaf spot/Septoria_tomato_Margaret%20B_p8170755_0002_25004.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0070
+train/Tomato Septoria leaf spot/Tom_Sept1.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0071
+train/Tomato Septoria leaf spot/Tom_Sept4.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0072
+train/Tomato Septoria leaf spot/Tomato%20bacterial%20spot%20closeup-050S.JPG.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0073
+train/Tomato Septoria leaf spot/Tomato+Problems+Septoria+Leaf+Spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0074
+train/Tomato Septoria leaf spot/Tomato+leaf+spot2.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0075
+train/Tomato Septoria leaf spot/TomatoDisease_IMG_2744_2016Jul01_original.JPG_1472858324.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0076
+train/Tomato Septoria leaf spot/Tomato_Septoria_Leaf_Spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0077
+train/Tomato Septoria leaf spot/b54d0e40027ff5e90e8ba7e1e9abf9bd.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0078
+train/Tomato Septoria leaf spot/b6ca3f80-cc10-4d4f-be0d-771deb9a4969.jpeg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0079
+train/Tomato Septoria leaf spot/bd0b83af4c5e4b739ccc6c36fa66f141.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0080
+train/Tomato Septoria leaf spot/bed-4-tomatoes-23jun13.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0081
+train/Tomato Septoria leaf spot/bigseptoria01.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0082
+train/Tomato Septoria leaf spot/bnX8Q.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0083
+train/Tomato Septoria leaf spot/caf212ccf4696675469a0beaa9e57213.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0084
+train/Tomato Septoria leaf spot/classic-septoria.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0085
+train/Tomato Septoria leaf spot/closeup-of-tomato-leaf-y4af51-1024x768.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0086
+train/Tomato Septoria leaf spot/confused-early-blight-septoria-zoom.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0087
+train/Tomato Septoria leaf spot/early+blight+on+leaf+yel+halo+IMG_2313.JPG.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0088
+train/Tomato Septoria leaf spot/early-blight-septoria-ls-fig-3.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0009
+train/Tomato Septoria leaf spot/eb56b488e349c2de423ab6afbcc4bd5b.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0037
+train/Tomato Septoria leaf spot/gray-leaf-spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0089
+train/Tomato Septoria leaf spot/img_6564.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0090
+train/Tomato Septoria leaf spot/leafspot-5aba8283642dca003687f6fa.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0091
+train/Tomato Septoria leaf spot/septoria+leaf+spota.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0092
+train/Tomato Septoria leaf spot/septoria+on+rudbeckia.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0093
+train/Tomato Septoria leaf spot/septoria+tomato.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0094
+train/Tomato Septoria leaf spot/septoria-leaf-spot-2.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0095
+train/Tomato Septoria leaf spot/septoria-leaf-spot-in-tomatoes.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0096
+train/Tomato Septoria leaf spot/septoria-leaf-spot-on-tomato-1.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0097
+train/Tomato Septoria leaf spot/septoria-leaf-spot-tomato-1.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0098
+train/Tomato Septoria leaf spot/septoria-leaf-spot-tomatoes1x2400-17g2jzo.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0099
+train/Tomato Septoria leaf spot/septoria-leaf-spot-tomatoes2x2400-202yoxg.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0100
+train/Tomato Septoria leaf spot/septoria-leaf-spot-treatment-leaf-spot-septoria-leaf-spot-soil-treatment-septoria-leaf-spot-tomato-organic-treatment.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0101
+train/Tomato Septoria leaf spot/septoria-leafspot-on-tomato-leaf-rp-c.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0102
+train/Tomato Septoria leaf spot/septoria-lycopersici-ascomycota-common-fungal-leaf-disease-of-tomato-picture-id128110611.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0103
+train/Tomato Septoria leaf spot/septoria-tomato-leaf.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0104
+train/Tomato Septoria leaf spot/septoria2_600px.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0105
+train/Tomato Septoria leaf spot/septoria3.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0106
+train/Tomato Septoria leaf spot/septoria5.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0107
+train/Tomato Septoria leaf spot/septoria_leaf_spot_of_tomato-1500x750.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0108
+train/Tomato Septoria leaf spot/septoria_tom_leaves1x1200.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0109
+train/Tomato Septoria leaf spot/septoria_tom_seedlings2x1200.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0110
+train/Tomato Septoria leaf spot/septoria_tom_seedlings5x1200.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0111
+train/Tomato Septoria leaf spot/septoria_tomato.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0112
+train/Tomato Septoria leaf spot/septorialeafspot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0113
+train/Tomato Septoria leaf spot/septorialeafspot2.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0114
+train/Tomato Septoria leaf spot/septorialycopersici_small.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0115
+train/Tomato Septoria leaf spot/slide21-n.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0116
+train/Tomato Septoria leaf spot/sls1.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0117
+train/Tomato Septoria leaf spot/tomato%2Bseptoria%2Bleaf%2Bspot2.JPG.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0118
+train/Tomato Septoria leaf spot/tomato-badleaves.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0119
+train/Tomato Septoria leaf spot/tomato-blight-treatment-blight.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0120
+train/Tomato Septoria leaf spot/tomato-disease-septoria-leaf-spot-d7e1x9.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0121
+train/Tomato Septoria leaf spot/tomato-disease-septoria-leaf-spot-d7e1xe.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0122
+train/Tomato Septoria leaf spot/tomato-disease-septoria-leaf-spot-d7e1xm.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0123
+train/Tomato Septoria leaf spot/tomato-diseases-1-638.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0124
+train/Tomato Septoria leaf spot/tomato-early-blight-e1437503226856.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0125
+train/Tomato Septoria leaf spot/tomato-leaf-spot-septoria-lycopersici-leaf-spotting-on-tomato-at9jap.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0126
+train/Tomato Septoria leaf spot/tomato-leaf-spot-septoria-lycopersici-on-a-tomato-leaflet-acg9j5.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0127
+train/Tomato Septoria leaf spot/tomato-plant-is-infected-with-septoria-leaf-spot-1.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0128
+train/Tomato Septoria leaf spot/tomato-plant-is-infected-with-septoria-leaf-spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0129
+train/Tomato Septoria leaf spot/tomato-septoria-3-500x384.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0130
+train/Tomato Septoria leaf spot/tomato-septoria-3.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0130
+train/Tomato Septoria leaf spot/tomato-septoria-5-500x384.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0131
+train/Tomato Septoria leaf spot/tomato-septoria-5.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0131
+train/Tomato Septoria leaf spot/tomato-septoria-leaf-spot--.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0132
+train/Tomato Septoria leaf spot/tomato-septoria-leaf-spot-.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0133
+train/Tomato Septoria leaf spot/tomato-septoria-leaf-spot-600.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0134
+train/Tomato Septoria leaf spot/tomato-septoria-leaf-spot.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0135
+train/Tomato Septoria leaf spot/tomato_V8.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0136
+train/Tomato Septoria leaf spot/tomato_leaf_spots_1500x1500%253E.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0137
+train/Tomato Septoria leaf spot/tomato_leaves_300x300%2523.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0138
+train/Tomato Septoria leaf spot/tomato_septoria_05_zoom.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0139
+train/Tomato Septoria leaf spot/tomato_septoria_alternaria_1.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0140
+train/Tomato Septoria leaf spot/tomatofactsheet.png.png,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0060
+train/Tomato Septoria leaf spot/tomatoseptorialeafspotjpg-788d20798a3c74e7.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0141
+train/Tomato Septoria leaf spot/vdu-tomato-sept-eb-285x300.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0142
+train/Tomato Septoria leaf spot/web1_copy_tomato-septoria-leaf-spot4.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0143
+train/Tomato Septoria leaf spot/x3-most-common-types-tomato-blight.jpg.pagespeed.ic.5cLJi6TXEi.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0144
+train/Tomato Septoria leaf spot/xgray-leaf-spot.jpg.pagespeed.ic.ltF8KfKtQ1.jpg,Tomato___Septoria_leaf_spot,Tomato___Septoria_leaf_spot_g0089
+train/Tomato leaf bacterial spot/05-069f1.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0009
+train/Tomato leaf bacterial spot/05-069f12.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0010
+train/Tomato leaf bacterial spot/05-069f9.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0011
+train/Tomato leaf bacterial spot/10-3-bacterial-speck-on-tomato-RON.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0012
+train/Tomato leaf bacterial spot/110608-01-8356c-lg.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0013
+train/Tomato leaf bacterial spot/13582051_f520.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0014
+train/Tomato leaf bacterial spot/250_cb=20100819110637.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0015
+train/Tomato leaf bacterial spot/266914753eb19d87b80567baed1a0f66.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0016
+train/Tomato leaf bacterial spot/30290.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0017
+train/Tomato leaf bacterial spot/3182.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0018
+train/Tomato leaf bacterial spot/38849847120_7ae02bd6c3_b.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0019
+train/Tomato leaf bacterial spot/39765006175_e2f0da764d_b.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0020
+train/Tomato leaf bacterial spot/3bacterial-canker1.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0021
+train/Tomato leaf bacterial spot/4-6%20Keep%20bacterial%20diseasesMARY%20-%20D.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0022
+train/Tomato leaf bacterial spot/5114949114265600-600x272.jpeg.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0023
+train/Tomato leaf bacterial spot/59380.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0024
+train/Tomato leaf bacterial spot/71c944d61b08f6373a9a38d3c250cb2e.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0025
+train/Tomato leaf bacterial spot/BCH%20medium%20thumbnail%20for%20upload%20%2814%29.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0026
+train/Tomato leaf bacterial spot/BCH%20small%20thumbnail%20for%20upload%20%2814%29.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0026
+train/Tomato leaf bacterial spot/Bacterial+Speck+-+Tomatoes.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0027
+train/Tomato leaf bacterial spot/Bacterial+Spot+-+Tomatoes.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0028
+train/Tomato leaf bacterial spot/Bacterial-Leaf-Spot-2.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0029
+train/Tomato leaf bacterial spot/Bacterial-Spot-of-Tomato-Img-2.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0030
+train/Tomato leaf bacterial spot/Bacterial-speck-tomato-leaves.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0031
+train/Tomato leaf bacterial spot/Bacterial-spot-on-tomato-leaves.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0032
+train/Tomato leaf bacterial spot/Bacterial-spot-tomato.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0033
+train/Tomato leaf bacterial spot/BacterialSpot06.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0034
+train/Tomato leaf bacterial spot/BacterialSpot07.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0035
+train/Tomato leaf bacterial spot/Bacterial_spots1300.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0036
+train/Tomato leaf bacterial spot/Bacterial_spots2276.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0037
+train/Tomato leaf bacterial spot/Bacterial_spots2277.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0038
+train/Tomato leaf bacterial spot/Bacterial_spots562.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0039
+train/Tomato leaf bacterial spot/Bacterial_spots586.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0040
+train/Tomato leaf bacterial spot/Canker-GHTom-CAG-leaf-collapse-copy-50-QUALITY-1ur7cyk.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0041
+train/Tomato leaf bacterial spot/CankerFoliar-copy-50-QUALITY-122b09b.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0042
+train/Tomato leaf bacterial spot/CankerRhiemsFiring1-copy-50-QUALITY-16lcw30.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0043
+train/Tomato leaf bacterial spot/FS547-4-big.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0044
+train/Tomato leaf bacterial spot/Figure-1-6.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0045
+train/Tomato leaf bacterial spot/Figure-3-7.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0046
+train/Tomato leaf bacterial spot/IMG_2348.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0047
+train/Tomato leaf bacterial spot/IN0335.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0048
+train/Tomato leaf bacterial spot/Jeter%20Mtn%20Farm_7053.JPG.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0049
+train/Tomato leaf bacterial spot/Leaf%2Bspot%2B1000.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0050
+train/Tomato leaf bacterial spot/Leaf%2Bsymptoms%2BMDA.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0051
+train/Tomato leaf bacterial spot/Leaf-Spot-300x253.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0052
+train/Tomato leaf bacterial spot/Leaf-spots-on-tomato-leaves-Credits-Hank-Dankers_Q320.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0053
+train/Tomato leaf bacterial spot/Leafspotx450xBugwood.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0054
+train/Tomato leaf bacterial spot/LyraEDISServlet.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0055
+train/Tomato leaf bacterial spot/Paret-Fig-1-tomato-bacterial-leaf-spot.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0056
+train/Tomato leaf bacterial spot/Pest2371.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0057
+train/Tomato leaf bacterial spot/RyBx7MH.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0058
+train/Tomato leaf bacterial spot/TC3.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0059
+train/Tomato leaf bacterial spot/TC6-300x194.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0060
+train/Tomato leaf bacterial spot/Tomato%20bacterial%20canker.JPG.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0061
+train/Tomato leaf bacterial spot/Tomato%20greenhouse%20phythotoxicity03F.JPG.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0062
+train/Tomato leaf bacterial spot/Tomato-Canker-Marginal-Necrosis-Leaf-GH-Guat-50-QUALITY-10e6dzu.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0063
+train/Tomato leaf bacterial spot/Tomato2_original.JPG_1472597932.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0064
+train/Tomato leaf bacterial spot/TomatoBacterialSpot2.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0065
+train/Tomato leaf bacterial spot/a3fb24f84fe70e5d37352d13106531d6.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0066
+train/Tomato leaf bacterial spot/alter_cank2-150x150.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0067
+train/Tomato leaf bacterial spot/b-speck.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0068
+train/Tomato leaf bacterial spot/bac-canker.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0069
+train/Tomato leaf bacterial spot/bac-spot.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0070
+train/Tomato leaf bacterial spot/bac.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0071
+train/Tomato leaf bacterial spot/bac_spot1-300x298.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0072
+train/Tomato leaf bacterial spot/bac_spot_tomato_leaf_l.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0073
+train/Tomato leaf bacterial spot/bact-spot-leaf-big.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0065
+train/Tomato leaf bacterial spot/bacterial%20leaf%20spot.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0074
+train/Tomato leaf bacterial spot/bacterial-canker3x2400-2ia1kgd.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0001
+train/Tomato leaf bacterial spot/bacterial-canker4x640-1nz1vm7.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0075
+train/Tomato leaf bacterial spot/bacterial-leaf-spot.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0076
+train/Tomato leaf bacterial spot/bacterial-speck-tomato-2.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0077
+train/Tomato leaf bacterial spot/bacterial-speck-tomato-3.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0078
+train/Tomato leaf bacterial spot/bacterial-speck-tomato1x2400-275mmny.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0079
+train/Tomato leaf bacterial spot/bacterial-spot-of-tomato-6-638.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0080
+train/Tomato leaf bacterial spot/bacterial-spot-of-tomato-7-638.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0081
+train/Tomato leaf bacterial spot/bacterialLeafSpot04-xqxm03.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0082
+train/Tomato leaf bacterial spot/bacterialLeafSpot07-2jqdlmz.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0083
+train/Tomato leaf bacterial spot/bacterialSpeck03510339f27656b-1scmgh1.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0084
+train/Tomato leaf bacterial spot/bacterialspottomato2.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0085
+train/Tomato leaf bacterial spot/bc34aec4ea7f60a64e380fda44c2f380.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0086
+train/Tomato leaf bacterial spot/beg.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0087
+train/Tomato leaf bacterial spot/clothes014.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0088
+train/Tomato leaf bacterial spot/droppedImage_3.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0089
+train/Tomato leaf bacterial spot/image3_original.JPG_1472755422.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0090
+train/Tomato leaf bacterial spot/image5_300x300%2523.JPG_1472755422.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0091
+train/Tomato leaf bacterial spot/kg32-beefsteak-tomatoes-08_lg.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0092
+train/Tomato leaf bacterial spot/latest_cb=20100808132744.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0093
+train/Tomato leaf bacterial spot/leaf-spot3-big.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0094
+train/Tomato leaf bacterial spot/my-plant-has-brown-spots-leaf-spot-and-canker-on-dogwood.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0095
+train/Tomato leaf bacterial spot/patarea-bacteriana-frunzelor-pseudomonas-syringae-maculicola-31_5_2.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0096
+train/Tomato leaf bacterial spot/pddl-highlights-fig-1-bact-spot.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0097
+train/Tomato leaf bacterial spot/photo-1.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0098
+train/Tomato leaf bacterial spot/photo-764060.JPG.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0099
+train/Tomato leaf bacterial spot/pp1244-05.jpeg.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0100
+train/Tomato leaf bacterial spot/stock-photo-bacterial-spot-on-tomato-559799107.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0101
+train/Tomato leaf bacterial spot/tomato-plant-diseases-identification-leaf-spot-tomato-disease-tomato-plant-fungus-identification.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0102
+train/Tomato leaf bacterial spot/tomato-plant-leaves-brown-spots-tomato-leaves-older-ones-with-spots.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0103
+train/Tomato leaf bacterial spot/tomato1A.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0104
+train/Tomato leaf bacterial spot/tomato_bacterial-speck_03_zoom.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0105
+train/Tomato leaf bacterial spot/tomato_xanthomonas_foliage.jpg,Tomato___Bacterial_spot,Tomato___Bacterial_spot_g0106
+train/Tomato leaf late blight/118A_Tom_Late.jpg,Tomato___Late_blight,Tomato___Late_blight_g0010
+train/Tomato leaf late blight/20150619d.jpg,Tomato___Late_blight,Tomato___Late_blight_g0011
+train/Tomato leaf late blight/2017-08-27%2B-%2BLate%2BBlight%2Bon%2BGypsy%2B1.jpg,Tomato___Late_blight,Tomato___Late_blight_g0012
+train/Tomato leaf late blight/5816170621_e1cce08736_z.jpg,Tomato___Late_blight,Tomato___Late_blight_g0013
+train/Tomato leaf late blight/600.jpg,Tomato___Late_blight,Tomato___Late_blight_g0014
+train/Tomato leaf late blight/7262-drought.jpg,Tomato___Late_blight,Tomato___Late_blight_g0015
+train/Tomato leaf late blight/924977LateBlightLeaf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0016
+train/Tomato leaf late blight/August-17-2012-Supplemental-6.jpg,Tomato___Late_blight,Tomato___Late_blight_g0017
+train/Tomato leaf late blight/F%294.jpg,Tomato___Late_blight,Tomato___Late_blight_g0018
+train/Tomato leaf late blight/FS547-6-big.jpg,Tomato___Late_blight,Tomato___Late_blight_g0019
+train/Tomato leaf late blight/Fig.%2014_opta.jpg,Tomato___Late_blight,Tomato___Late_blight_g0020
+train/Tomato leaf late blight/IMG_1526.jpg,Tomato___Late_blight,Tomato___Late_blight_g0021
+train/Tomato leaf late blight/IMG_2254.JPG.jpg,Tomato___Late_blight,Tomato___Late_blight_g0022
+train/Tomato leaf late blight/IMG_4182.JPG.jpg,Tomato___Late_blight,Tomato___Late_blight_g0023
+train/Tomato leaf late blight/IMG_5360.jpg,Tomato___Late_blight,Tomato___Late_blight_g0011
+train/Tomato leaf late blight/IMG_5368.jpg,Tomato___Late_blight,Tomato___Late_blight_g0024
+train/Tomato leaf late blight/IMG_5813.jpg,Tomato___Late_blight,Tomato___Late_blight_g0025
+train/Tomato leaf late blight/LB-2-225x300.jpg,Tomato___Late_blight,Tomato___Late_blight_g0026
+train/Tomato leaf late blight/LBleaf2INIA_0.jpg,Tomato___Late_blight,Tomato___Late_blight_g0027
+train/Tomato leaf late blight/Late%20blight%20tomato1.jpg,Tomato___Late_blight,Tomato___Late_blight_g0028
+train/Tomato leaf late blight/Late-Blight-A.jpg,Tomato___Late_blight,Tomato___Late_blight_g0029
+train/Tomato leaf late blight/Late-Blight-on-Tomato-4JDill.jpg,Tomato___Late_blight,Tomato___Late_blight_g0030
+train/Tomato leaf late blight/Late-blight-foliar-leasion-on-tomato.jpg,Tomato___Late_blight,Tomato___Late_blight_g0031
+train/Tomato leaf late blight/Late-blight-on-a-tomato-leaf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0032
+train/Tomato leaf late blight/Late-blight-symptoms-on-tomato-leaves-1r3uhy2.jpg,Tomato___Late_blight,Tomato___Late_blight_g0033
+train/Tomato leaf late blight/Late-blight-tomato-leaf-VikramBisht-MBag.jpg,Tomato___Late_blight,Tomato___Late_blight_g0034
+train/Tomato leaf late blight/LateBlight-Leaflet-Large-Spot_9005-ROTATED-sbzntn.jpg,Tomato___Late_blight,Tomato___Late_blight_g0035
+train/Tomato leaf late blight/LateBlight-Tomato-JJ-2009-17nxg4q.jpg,Tomato___Late_blight,Tomato___Late_blight_g0036
+train/Tomato leaf late blight/LateBlightLeaf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0016
+train/Tomato leaf late blight/LateBlt09_05.jpg,Tomato___Late_blight,Tomato___Late_blight_g0037
+train/Tomato leaf late blight/LateBlt_FromRusinek.jpg,Tomato___Late_blight,Tomato___Late_blight_g0038
+train/Tomato leaf late blight/Late_Blight_2.jpg,Tomato___Late_blight,Tomato___Late_blight_g0039
+train/Tomato leaf late blight/Late_blight_on_tomato_leaf_%287871756748%29.jpg,Tomato___Late_blight,Tomato___Late_blight_g0040
+train/Tomato leaf late blight/Pest2369.jpg,Tomato___Late_blight,Tomato___Late_blight_g0041
+train/Tomato leaf late blight/TOMATO%20LATE%20BLIGHT%20ON%20LEAF.jpg,Tomato___Late_blight,Tomato___Late_blight_g0042
+train/Tomato leaf late blight/ToamtoLateBlight3-Version-3-oohvze.jpg,Tomato___Late_blight,Tomato___Late_blight_g0043
+train/Tomato leaf late blight/Tomato%20late%20blight%20lesion%20closeup%2013F.JPG.jpg,Tomato___Late_blight,Tomato___Late_blight_g0044
+train/Tomato leaf late blight/Tomato-Late-BlightBM.jpg,Tomato___Late_blight,Tomato___Late_blight_g0045
+train/Tomato leaf late blight/Tomato-late-blight-leaf-Margaret-McGrath-Cornell-Bugwood.jpg,Tomato___Late_blight,Tomato___Late_blight_g0046
+train/Tomato leaf late blight/TomatoBlight.JPG.jpg,Tomato___Late_blight,Tomato___Late_blight_g0047
+train/Tomato leaf late blight/TomatoLateBlight-3-Underside-2ebj05b-300x225.jpg,Tomato___Late_blight,Tomato___Late_blight_g0048
+train/Tomato leaf late blight/Tomato_Blight_Leaves.JPG.jpg,Tomato___Late_blight,Tomato___Late_blight_g0049
+train/Tomato leaf late blight/a7710b5901ba1f8e9759ef7576cd9f09.jpg,Tomato___Late_blight,Tomato___Late_blight_g0050
+train/Tomato leaf late blight/dsc_4621c.jpg,Tomato___Late_blight,Tomato___Late_blight_g0051
+train/Tomato leaf late blight/dsc_4624s.jpg,Tomato___Late_blight,Tomato___Late_blight_g0052
+train/Tomato leaf late blight/dsc_8140cs.jpg,Tomato___Late_blight,Tomato___Late_blight_g0053
+train/Tomato leaf late blight/gardening-moisture-lateblight-tomato-leaf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0054
+train/Tomato leaf late blight/late-blight-TomC2-10.jpg,Tomato___Late_blight,Tomato___Late_blight_g0055
+train/Tomato leaf late blight/late-blight-fungicides.jpg,Tomato___Late_blight,Tomato___Late_blight_g0056
+train/Tomato leaf late blight/late-blight-phytophthora-infestans-damage-to-tomato-leaves-and-fruit-cmnxnf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0057
+train/Tomato leaf late blight/late-blight-tom-leaf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0058
+train/Tomato leaf late blight/late-blight-tomato-leaf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0059
+train/Tomato leaf late blight/late-blight-tomato.jpg,Tomato___Late_blight,Tomato___Late_blight_g0060
+train/Tomato leaf late blight/late_blight1.jpg,Tomato___Late_blight,Tomato___Late_blight_g0001
+train/Tomato leaf late blight/late_blight_2013_longisland1x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0061
+train/Tomato leaf late blight/late_blight_2013_longisland2x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0062
+train/Tomato leaf late blight/late_blight_drought_leaves1x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0063
+train/Tomato leaf late blight/late_blight_drought_leavescuux1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0064
+train/Tomato leaf late blight/late_blight_tomato_leaf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0065
+train/Tomato leaf late blight/late_blight_tomato_leaf1x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0066
+train/Tomato leaf late blight/late_blight_tomato_leaf5x12001-650x305.jpg,Tomato___Late_blight,Tomato___Late_blight_g0067
+train/Tomato leaf late blight/late_blight_tomato_leaf5x12001.jpg,Tomato___Late_blight,Tomato___Late_blight_g0068
+train/Tomato leaf late blight/late_blight_tomato_leaf_.jpg,Tomato___Late_blight,Tomato___Late_blight_g0069
+train/Tomato leaf late blight/late_blight_tomato_leaf_sporex1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0070
+train/Tomato leaf late blight/late_blight_tomato_leavesx500.jpg,Tomato___Late_blight,Tomato___Late_blight_g0071
+train/Tomato leaf late blight/late_blight_tomato_transplant2x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0072
+train/Tomato leaf late blight/late_blight_tomato_unusual-symptomsx1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0073
+train/Tomato leaf late blight/lateblight2.jpg,Tomato___Late_blight,Tomato___Late_blight_g0074
+train/Tomato leaf late blight/lateblightTom_lesion.jpg,Tomato___Late_blight,Tomato___Late_blight_g0075
+train/Tomato leaf late blight/lateblightTom_lesion3.jpg,Tomato___Late_blight,Tomato___Late_blight_g0076
+train/Tomato leaf late blight/lb2.jpg,Tomato___Late_blight,Tomato___Late_blight_g0077
+train/Tomato leaf late blight/lb_leaf_lesions2x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0078
+train/Tomato leaf late blight/lb_leaf_lesions3x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0079
+train/Tomato leaf late blight/lb_leaf_lesions4x1200.jpg,Tomato___Late_blight,Tomato___Late_blight_g0080
+train/Tomato leaf late blight/lbleaf.jpg,Tomato___Late_blight,Tomato___Late_blight_g0081
+train/Tomato leaf late blight/p1020076cs.jpg,Tomato___Late_blight,Tomato___Late_blight_g0082
+train/Tomato leaf late blight/photo-2.jpg,Tomato___Late_blight,Tomato___Late_blight_g0083
+train/Tomato leaf late blight/photo-9.jpg,Tomato___Late_blight,Tomato___Late_blight_g0084
+train/Tomato leaf late blight/stock-photo-tomato-plants-infected-by-the-late-blight-plant-pathogen-phytophthora-infestans-macro-539209615.jpg,Tomato___Late_blight,Tomato___Late_blight_g0085
+train/Tomato leaf late blight/symptoms_of_late_blight.jpg2__0.jpg,Tomato___Late_blight,Tomato___Late_blight_g0048
+train/Tomato leaf late blight/symptoms_of_late_blight_0.jpg,Tomato___Late_blight,Tomato___Late_blight_g0086
+train/Tomato leaf late blight/tomato+blight.jpg,Tomato___Late_blight,Tomato___Late_blight_g0087
+train/Tomato leaf late blight/tomato-blight-phytophthora-infestans-close-up-of-infected-leaf-b5n95x.jpg,Tomato___Late_blight,Tomato___Late_blight_g0088
+train/Tomato leaf late blight/tomato-late-blight-conn-2015-137c.jpg,Tomato___Late_blight,Tomato___Late_blight_g0089
+train/Tomato leaf late blight/tomato-late-blight-conn-2015-139rcs.jpg,Tomato___Late_blight,Tomato___Late_blight_g0090
+train/Tomato leaf late blight/tomato-late-blight-foliar-lesions_Scot-Nelson_CC-BY-SA-2.0.jpg,Tomato___Late_blight,Tomato___Late_blight_g0091
+train/Tomato leaf late blight/tomato-late-blight-leaf-61-3x32.jpg,Tomato___Late_blight,Tomato___Late_blight_g0092
+train/Tomato leaf late blight/tomato-late-blight-phytophthora-infestans-lesions-and-damage-on-tomato-bh3w9j.jpg,Tomato___Late_blight,Tomato___Late_blight_g0093
+train/Tomato leaf late blight/tomato-late-blight-phytophthora-infestans-lesions-on-greenhouse-grown-ATA11J.jpg,Tomato___Late_blight,Tomato___Late_blight_g0094
+train/Tomato leaf late blight/tomato-late-blight-phytophthora-infestans-mycelium-and-lesions-on-a15yr2.jpg,Tomato___Late_blight,Tomato___Late_blight_g0095
+train/Tomato leaf late blight/tomato-late-blight-phytophthora-infestans-necrosis-sporulation-on-a-tomato-leaf-underside-X5YDDP.jpg,Tomato___Late_blight,Tomato___Late_blight_g0096
+train/Tomato leaf late blight/tomato-late-blight-phytophthora-infestans-necrosis-sporulation-on-a-tomato-leaf-underside-XA233C.jpg,Tomato___Late_blight,Tomato___Late_blight_g0097
+train/Tomato leaf late blight/tomato-late-blight-phytophthora-infestans-on-tomato-leaves-a15ym0.jpg,Tomato___Late_blight,Tomato___Late_blight_g0098
+train/Tomato leaf late blight/tomato-late-blight-sporulation-on-a-tomato-leaflet-picture-id81781370_s=612x612.jpg,Tomato___Late_blight,Tomato___Late_blight_g0099
+train/Tomato leaf late blight/tomato.early.blightH.jpg,Tomato___Late_blight,Tomato___Late_blight_g0100
+train/Tomato leaf late blight/tomato_D33a-Late-blight-015-OMAFHRT_zoom.jpg,Tomato___Late_blight,Tomato___Late_blight_g0101
+train/Tomato leaf late blight/tomato_late-blight_01_zoom.jpg,Tomato___Late_blight,Tomato___Late_blight_g0102
+train/Tomato leaf late blight/tomato_late-blight_03_zoom.jpg,Tomato___Late_blight,Tomato___Late_blight_g0103
+train/Tomato leaf late blight/tomato_late-blight_04_zoom.jpg,Tomato___Late_blight,Tomato___Late_blight_g0104
+train/Tomato leaf late blight/tomato_late-blight_05_zoom.jpg,Tomato___Late_blight,Tomato___Late_blight_g0105
+train/Tomato leaf/003.JPG.jpg,Tomato___healthy,Tomato___healthy_g0008
+train/Tomato leaf/009-e1373768789869.jpg,Tomato___healthy,Tomato___healthy_g0009
+train/Tomato leaf/100_8283.jpg,Tomato___healthy,Tomato___healthy_g0010
+train/Tomato leaf/15481477375.jpg,Tomato___healthy,Tomato___healthy_g0011
+train/Tomato leaf/1686.jpg,Tomato___healthy,Tomato___healthy_g0012
+train/Tomato leaf/1688.jpg,Tomato___healthy,Tomato___healthy_g0013
+train/Tomato leaf/17371378-tomato-leaf.jpg,Tomato___healthy,Tomato___healthy_g0014
+train/Tomato leaf/2013-08-20-03.jpg,Tomato___healthy,Tomato___healthy_g0015
+train/Tomato leaf/2013-08-20-04.jpg,Tomato___healthy,Tomato___healthy_g0016
+train/Tomato leaf/20130609_151253_zpsc7d93f62.jpg,Tomato___healthy,Tomato___healthy_g0017
+train/Tomato leaf/20140818-tomato-sauce-vicky-wasik-1.jpg,Tomato___healthy,Tomato___healthy_g0018
+train/Tomato leaf/2015-09-17-01.jpg,Tomato___healthy,Tomato___healthy_g0019
+train/Tomato leaf/20160428_080421.jpg,Tomato___healthy,Tomato___healthy_g0020
+train/Tomato leaf/9bfac1dea7f401e3b379dab33f535bb4.jpg,Tomato___healthy,Tomato___healthy_g0021
+train/Tomato leaf/Bacterial-leaf-spot-transplants1.jpg,Tomato___healthy,Tomato___healthy_g0022
+train/Tomato leaf/Basil%2Binfected%2Bby%2BTomato%2BSpotted%2BWilt%2BVirus.jpg,Tomato___healthy,Tomato___healthy_g0023
+train/Tomato leaf/CTG514794.jpg,Tomato___healthy,Tomato___healthy_g0024
+train/Tomato leaf/DSCN1016.JPG.jpg,Tomato___healthy,Tomato___healthy_g0025
+train/Tomato leaf/Fig-2.jpg,Tomato___healthy,Tomato___healthy_g0026
+train/Tomato leaf/IMG_2061.JPG.jpg,Tomato___healthy,Tomato___healthy_g0027
+train/Tomato leaf/IMG_3011.jpg,Tomato___healthy,Tomato___healthy_g0028
+train/Tomato leaf/IMG_3192.JPG.jpg,Tomato___healthy,Tomato___healthy_g0029
+train/Tomato leaf/L.peruv-assort.jpg,Tomato___healthy,Tomato___healthy_g0030
+train/Tomato leaf/Leaves-of-Tomato.jpg,Tomato___healthy,Tomato___healthy_g0031
+train/Tomato leaf/PxWBE.jpg,Tomato___healthy,Tomato___healthy_g0032
+train/Tomato leaf/Tomato%2Bleaf.jpg,Tomato___healthy,Tomato___healthy_g0033
+train/Tomato leaf/curling-issues.jpg,Tomato___healthy,Tomato___healthy_g0034
+train/Tomato leaf/depositphotos_120361722-stock-photo-tomato-leaf-closeup.jpg,Tomato___healthy,Tomato___healthy_g0035
+train/Tomato leaf/depositphotos_143371585-stock-photo-tomato-leaf-closeup-isolated-on.jpg,Tomato___healthy,Tomato___healthy_g0036
+train/Tomato leaf/depositphotos_7182856-stock-photo-tomato-leaf.jpg,Tomato___healthy,Tomato___healthy_g0037
+train/Tomato leaf/flies.jpg,Tomato___healthy,Tomato___healthy_g0038
+train/Tomato leaf/fpls-08-01602-g001.jpg,Tomato___healthy,Tomato___healthy_g0039
+train/Tomato leaf/happier-inside.jpg,Tomato___healthy,Tomato___healthy_g0040
+train/Tomato leaf/img_1028.jpg,Tomato___healthy,Tomato___healthy_g0041
+train/Tomato leaf/img_6635.jpg,Tomato___healthy,Tomato___healthy_g0042
+train/Tomato leaf/late_blight_tomato_leaf4x1200.jpg,Tomato___healthy,Tomato___healthy_g0043
+train/Tomato leaf/mortgage-lifter-yellow-leaves-2.jpg,Tomato___healthy,Tomato___healthy_g0044
+train/Tomato leaf/p1011399.jpg,Tomato___healthy,Tomato___healthy_g0045
+train/Tomato leaf/russian-2-319-dt-2010-leaves-high-tunnel-9-29-2014-c.jpg,Tomato___healthy,Tomato___healthy_g0046
+train/Tomato leaf/single-a-green-leaf-of-tomato-picture-id496662675_k=6&m=496662675&s=612x612&w=0&h=6zKfv022H_9cLQSIR_kpcOAlTeg1eIVtLBbc80PQA7Y=.jpg,Tomato___healthy,Tomato___healthy_g0047
+train/Tomato leaf/stock-photo-leaves-of-tomato-plant-isolated-on-white-12085288.jpg,Tomato___healthy,Tomato___healthy_g0048
+train/Tomato leaf/stock-photo-tomato-leaf-isolated-on-white-background-580281301.jpg,Tomato___healthy,Tomato___healthy_g0049
+train/Tomato leaf/stock-photo-tomato-leaves-close-up-macro-shot-isolated-on-white-background-78796204.jpg,Tomato___healthy,Tomato___healthy_g0050
+train/Tomato leaf/stock-vector-set-of-vector-elements-for-your-design-red-ripe-tomatoes-with-water-drops-tomato-leaves-and-tomato-203297116.jpg,Tomato___healthy,Tomato___healthy_g0051
+train/Tomato leaf/tomato-leaf-20728368.jpg,Tomato___healthy,Tomato___healthy_g0052
+train/Tomato leaf/tomato-leaf-26180166.jpg,Tomato___healthy,Tomato___healthy_g0053
+train/Tomato leaf/tomato-leaf-6291945.jpg,Tomato___healthy,Tomato___healthy_g0054
+train/Tomato leaf/tomato-leaf-6424287.jpg,Tomato___healthy,Tomato___healthy_g0055
+train/Tomato leaf/tomato-leaf-close-up.jpg,Tomato___healthy,Tomato___healthy_g0056
+train/Tomato leaf/tomato-leaf-isolated-white-34309524.jpg,Tomato___healthy,Tomato___healthy_g0057
+train/Tomato leaf/tomato-leaf.jpg,Tomato___healthy,Tomato___healthy_g0058
+train/Tomato leaf/tomato-leaves-17427786.jpg,Tomato___healthy,Tomato___healthy_g0059
+train/Tomato leaf/tomato-leaves-9025906.jpg,Tomato___healthy,Tomato___healthy_g0060
+train/Tomato leaf/tomato-leaves.jpg,Tomato___healthy,Tomato___healthy_g0061
+train/Tomato leaf/tomato-vine-ripe-leaves-isolated-against-white-34863029.jpg,Tomato___healthy,Tomato___healthy_g0062
+train/Tomato mold leaf/100_4542.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0006
+train/Tomato mold leaf/119B_Tom_Mold.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0007
+train/Tomato mold leaf/2195890.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0008
+train/Tomato mold leaf/23600077_1572609202782510_2145699867_o.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0009
+train/Tomato mold leaf/23601051_1572608349449262_2029169498_o.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0010
+train/Tomato mold leaf/23633262_1572609386115825_1396180255_o.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0011
+train/Tomato mold leaf/4118c92ffde66d327ee14e4023320bf7.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0012
+train/Tomato mold leaf/5830204360_757cd7fdfc_z.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0013
+train/Tomato mold leaf/603-116-0.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0014
+train/Tomato mold leaf/6032331.JPG.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0015
+train/Tomato mold leaf/607-155-0.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0016
+train/Tomato mold leaf/607-155-1.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0017
+train/Tomato mold leaf/8915974546_00664cefe3_z.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0018
+train/Tomato mold leaf/ArticleImage.aspx_imgid=4987.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0019
+train/Tomato mold leaf/B%29-Leafunsidecladosp-envez.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0020
+train/Tomato mold leaf/BlackLeafMold2.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0021
+train/Tomato mold leaf/Botrytis-Tomato-Seedlings-2-copy-50QUALITY-17wck0d.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0022
+train/Tomato mold leaf/DSCN2697.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0023
+train/Tomato mold leaf/Fig.%2015_opta.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0024
+train/Tomato mold leaf/Fig.%2016_opt.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0025
+train/Tomato mold leaf/GIVXB.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0026
+train/Tomato mold leaf/HighTunnel_TLM5.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0027
+train/Tomato mold leaf/HighTunnel_TLM6.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0028
+train/Tomato mold leaf/IMG_1261.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0029
+train/Tomato mold leaf/IMG_7442%20resized_0.preview.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0030
+train/Tomato mold leaf/Leaf+Mold+lower+leaf+surface+spores+%28conidia%29.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0031
+train/Tomato mold leaf/Leaf+Mold+upper+leaf+surface.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0032
+train/Tomato mold leaf/Leaf+mold+tomato+%25282%2529.JPG.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0033
+train/Tomato mold leaf/Leaf+mold+tomato+%25283%2529.JPG.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0034
+train/Tomato mold leaf/Leaf-mold-caused-by-the-fungal-pathogen-Passalore-fulva-in-tomatoes.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0035
+train/Tomato mold leaf/Leaf-mold-web.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0036
+train/Tomato mold leaf/Leaf-mold3.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0037
+train/Tomato mold leaf/OLU13.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0038
+train/Tomato mold leaf/Ormvn.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0039
+train/Tomato mold leaf/P1020365.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0040
+train/Tomato mold leaf/Problem-2a.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0041
+train/Tomato mold leaf/Tomato%20greenhouse%20leaf%20edema%20and%20distortion2F.JPG.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0042
+train/Tomato mold leaf/Tomato+leaf+mold.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0043
+train/Tomato mold leaf/TomatoLeafMold1-50QUALITY-16lgkq6.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0044
+train/Tomato mold leaf/TomatoLeafMold2-50QUALITY-1b89zfs.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0045
+train/Tomato mold leaf/black%20leaf%20mold%20%283%29.JPG_itok=u5TDHCSM.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0046
+train/Tomato mold leaf/black%20leaf%20mold%20%284%29.JPG_itok=DIIUw9JU.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0047
+train/Tomato mold leaf/d-to-tylv-fo005-14496A31BE70553130A.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0048
+train/Tomato mold leaf/dscf2712.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0049
+train/Tomato mold leaf/dscn6690.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0050
+train/Tomato mold leaf/gray-leaf-spot-300x225.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0051
+train/Tomato mold leaf/gray-mold-on-tomato-leaf.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0052
+train/Tomato mold leaf/grey-mould-botrytis-cinerea-on-bottom-of-a-tomato-leaf-late-in-the-AFRDAN.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0053
+train/Tomato mold leaf/image233.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0054
+train/Tomato mold leaf/latest_cb=20100723105221.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0055
+train/Tomato mold leaf/leaf%2Binf%2B800%2B1.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0056
+train/Tomato mold leaf/leaf_mold1.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0057
+train/Tomato mold leaf/leaf_mold2.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0058
+train/Tomato mold leaf/leaf_mold_nightshade1x500.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0059
+train/Tomato mold leaf/leaf_mold_nightshade2x500.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0060
+train/Tomato mold leaf/leaf_mold_tomato1x1200.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0061
+train/Tomato mold leaf/leaf_mold_tomato2x1200.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0062
+train/Tomato mold leaf/leaf_mold_tomato3x1200.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0063
+train/Tomato mold leaf/leaf_mold_tomato4x1200.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0064
+train/Tomato mold leaf/leaf_mold_tomato5x1200.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0065
+train/Tomato mold leaf/leaf_mold_tomato6x1200.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0066
+train/Tomato mold leaf/leaf_mold_tomato7x1200.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0067
+train/Tomato mold leaf/leafmold.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0068
+train/Tomato mold leaf/leafmoldtomato1.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0069
+train/Tomato mold leaf/leafmoldtomato2.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0070
+train/Tomato mold leaf/pm3.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0071
+train/Tomato mold leaf/tdisease12.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0072
+train/Tomato mold leaf/tdisease6.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0073
+train/Tomato mold leaf/tdisease7.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0074
+train/Tomato mold leaf/tomato-gray-leaf-spot.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0075
+train/Tomato mold leaf/tomato-leaf-2.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0076
+train/Tomato mold leaf/tomato-leaf-mold-2.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0077
+train/Tomato mold leaf/tomato-leaf-mold-infection-on-a-leaf-top-and-underside-picture-id81781575_s=612x612.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0078
+train/Tomato mold leaf/tomato-leaf-mold.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0079
+train/Tomato mold leaf/tomato.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0080
+train/Tomato mold leaf/tomato_Leaf-roll-physiological-7059-SLoewen_thm.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0081
+train/Tomato mold leaf/tomato_fulvia.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0082
+train/Tomato mold leaf/tomato_fulvia2.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0083
+train/Tomato mold leaf/tomato_leaf-mold_01_zoom.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0084
+train/Tomato mold leaf/tomato_leaf-mold_02_zoom.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0085
+train/Tomato mold leaf/tomato_leaf-mold_03_zoom.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0086
+train/Tomato mold leaf/tomato_leaf-mold_04_zoom.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0087
+train/Tomato mold leaf/tomato_plants_1_original.JPG_1407178095.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0088
+train/Tomato mold leaf/top-leaf-mold-Fulva-fulvea-WN.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0089
+train/Tomato mold leaf/tylc.jpg,Tomato___Leaf_Mold,Tomato___Leaf_Mold_g0090
