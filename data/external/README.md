@@ -71,6 +71,31 @@
      无对应类，不能映射为 Septoria**；本数据集**没有 Septoria**。
   6. 采集为手机实拍（田间背景），属于真实场景外部数据。
 
+## 外部测试集生成与查重（2026-12-14）
+
+- 外部测试 CSV：`data/splits/external_plantdoc.csv`（613 行，列与 PV 划分一致
+  `path,class_name,group_id`，root 指向本目录 `plantdoc/raw/`）。由
+  `scripts/external_overlap.py` 生成（复用 `src/data/dedupe.py`，max_dist=8，
+  与 PV 建划分同口径）。
+- 跨集查重（PlantDoc 614 × PV 9350）：仅 1 张 PlantDoc 图与 PV 近重复——
+  `train/Tomato leaf late blight/TomatoLateBlightTop.jpg` 与 PV val 的
+  Late_blight 图 hamming 距离 6（另 2 条 dist=8 是同一张图的误配），已从
+  CSV 剔除 → 613 行。其余 613 张与 PlantVillage 无近重复，外部评测无泄漏。
+- PlantDoc 内部查重：23 个近似对（≤8），归并为 17 个多成员组（group_id 已标）。
+  其中 **6 对跨类 dist=0（同一张图同时出现在两个类）**，是标签噪声的直接
+  证据，例如：`b54d0e40...garden-guide...jpg`（Early_blight）与
+  `b54d0e40....jpg`（Septoria_leaf_spot）；`tomato_V8.jpg` 在 Septoria
+  train 与 Bacterial_spot test 各一份；`early-blight-septoria-ls-fig-3.jpg`
+  在 Septoria 的 train 和 test 各一份（同名同图）。明细见
+  `outputs/external/plantdoc_internal_pairs.csv`。
+  用法约定：外部评测按整集算 Macro-F1 即可（train/test 都是测试集），
+  group_id 用于需要去重的敏感性分析。
+- 人工标签抽查：分层抽 102 张（每类 17 张，`scripts/spot_check_plantdoc.py`
+  生成拼图到 `outputs/external/spotcheck/`，不入库）。主观评估约 10–15% 存疑：
+  主要是图库示意图/信息图混入（Early_blight、Tomato leaf 健康类较多），
+  Leaf_Mold 类中有数张疑似 late blight / 营养缺素；与"PlantDoc 标签有噪声，
+  外部指标只用于相对比较、不追求绝对值"的口径一致。
+
 ## 不采用的数据集
 
 - Tomato Leaf Disease Classification Dataset（10,581 张，GitHub
@@ -80,7 +105,8 @@
 
 ## 口径约定
 
-- 定量外部评测只有 PlantDoc 一个集合：按共同类别算 Macro-F1；孟加拉数据集
-  不参与定量指标（原因见上），也不与 PlantVillage 混算六分类整体精度。
-- PlantDoc 图像使用前与 PlantVillage 训练/验证/测试集做感知哈希查重（跨数据集同样查）。
-- 各集合内部也要查重（含孟加拉按 302 唯一照片归并）。
+- 定量外部评测只有 PlantDoc 一个集合：固定使用 `data/splits/external_plantdoc.csv`
+  （613 行，已完成 PV 跨集查重剔除与内部去重标注），按共同类别算 Macro-F1；
+  孟加拉数据集不参与定量指标（原因见上），也不与 PlantVillage 混算六分类整体精度。
+- 外部集与 PlantVillage 训练/验证/测试集的感知哈希查重、以及外部集内部查重
+  均已完成（结果见上节）；后续若增删数据需重跑 `scripts/external_overlap.py`。
