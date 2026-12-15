@@ -10,6 +10,7 @@ import torch
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
+from .bg_replace import build_bg_replacer
 from .splits import resolve_data_root
 from .transforms import build_corrupted_eval_transform, build_eval_transform, build_train_transform
 
@@ -36,6 +37,7 @@ class LeafDataset(Dataset):
         subset_ratio: float = 1.0,
         seed: int = 42,
         variant: str = "color",
+        bg_replacer=None,
     ):
         df = pd.read_csv(split_csv)
         if subset_ratio < 1.0:
@@ -46,6 +48,7 @@ class LeafDataset(Dataset):
         self.classes = list(classes)
         self.class_to_idx = {c: i for i, c in enumerate(classes)}
         self.transform = transform
+        self.bg_replacer = bg_replacer
 
         unknown = set(self.df["class_name"]) - set(self.classes)
         if unknown:
@@ -66,6 +69,8 @@ class LeafDataset(Dataset):
     def __getitem__(self, index: int):
         row = self.df.iloc[index]
         img = Image.open(resolve_image_path(self.root, row["path"], self.variant)).convert("RGB")
+        if self.bg_replacer is not None:
+            img = self.bg_replacer(img, row["path"])
         if self.transform is not None:
             img = self.transform(img)
         return img, self.class_to_idx[row["class_name"]]
@@ -104,6 +109,7 @@ def build_datasets(cfg: dict, corruption: str | None = None, severity: int = 0) 
     else:
         eval_tf = build_eval_transform(**common)
     train_tf = build_train_transform(cfg["train"].get("aug", "basic"), **common)
+    bg_replacer = build_bg_replacer(cfg)
 
     split_dir = Path(dcfg["split_dir"])
     root = dcfg["root"]
@@ -118,6 +124,7 @@ def build_datasets(cfg: dict, corruption: str | None = None, severity: int = 0) 
             subset_ratio=cfg["train"].get("subset_ratio", 1.0),
             seed=cfg.get("seed", 42),
             variant=variant,
+            bg_replacer=bg_replacer,
         ),
         "val": LeafDataset(split_dir / "val.csv", root, classes, transform=eval_tf, variant=variant),
         "test": LeafDataset(split_dir / "test.csv", root, classes, transform=eval_tf, variant=variant),
