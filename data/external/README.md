@@ -119,6 +119,48 @@
   筛选时剔除了 2 张与 PlantDoc 完全相同的 Commons 图（`Late blight on tomato leaf (7871756748).jpg`、
   `Healthy tomato leaves (7871755330).jpg`），以及 1 张实为水滴灼伤的 `Tomate Blatt Brantfleck.jpg`。
 
+## 外部基线结果（2026-12-15，D 跑）
+
+评测脚本：`scripts/eval_external.py`（复用 `src` 的 LeafDataset / build_eval_transform / evaluate，
+直接读 `data/splits/external_plantdoc.csv` 与 `plantdoc/raw/`，不依赖 `data/splits/test.csv`，
+不改 `results/results.csv`）。产物写到 `outputs/external/eval/<run_name>/eval.json`
+（含逐类 precision/recall 与混淆矩阵）和 `outputs/external/eval/summary.csv`（`outputs/` 不入库）。
+
+```
+python scripts/eval_external.py \
+    --config configs/e1_resnet18_ft.yaml \
+    --ckpt runs/e1b_resnet18_ft_r100_s42/best.pth \
+    --run-name e1b_resnet18_ft_r100_s42_plantdoc --exp-id e1b
+```
+
+PlantDoc 613 张上的 clean 外部基线（PV test 为同权重在 PlantVillage 干净测试集上的成绩）：
+
+| 模型 | PV test Acc / Macro-F1 | PlantDoc Acc | PlantDoc Macro-F1 | Macro-Recall | Loss |
+|---|---|---|---|---|---|
+| e1b（basic 增强） | 0.9957 / 0.9953 | 0.2887 | 0.1997 | 0.2793 | 2.2295 |
+| e2c（strong 增强） | 0.9929 / 0.9913 | 0.3018 | 0.2099 | 0.2872 | 2.1521 |
+
+各类 F1（PlantDoc）：
+
+| 类别 | support | e1b | e2c |
+|---|---|---|---|
+| Bacterial_spot | 110 | 0.0160 | 0.0488 |
+| Early_blight | 88 | 0.3238 | 0.3345 |
+| Late_blight | 110 | 0.4558 | 0.4220 |
+| Leaf_Mold | 91 | 0.0588 | 0.1042 |
+| Septoria_leaf_spot | 151 | 0.3439 | 0.3188 |
+| healthy | 63 | 0.0000（0/63） | 0.0312（1/63） |
+
+要点：
+- PV test → PlantDoc 断崖约 −79 点 Macro-F1，直接印证"背景依赖是首要局限"；
+  C 组模型的外部提升以此基线为准（成功口径：PlantDoc Macro-F1 ≥ +5 点且 PV 干净集跌幅 ≤ 1 点）。
+- e2c 比 e1b 仅高 1.0 点（0.2099 vs 0.1997），强增强没有解决跨域问题。
+- 错判集中在健康/细菌性斑点被吞进 Late_blight / Early_blight
+  （e1b：healthy→Late_blight 36/63、Bacterial_spot→Early_blight 75/110；
+  e2c：healthy→Late_blight 48/63、Bacterial_spot→Late_blight 48/110），
+  Septoria 与 Leaf_Mold 也大量混入 Early_blight / Late_blight。
+- 外部指标只作相对比较（PlantDoc 有约 10–15% 标签噪声，见上节抽查）。
+
 ## 不采用的数据集
 
 - Tomato Leaf Disease Classification Dataset（10,581 张，GitHub
