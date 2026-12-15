@@ -5,6 +5,8 @@
   1. 只作用于 train split（val/test 永远不替换，否则评测失真）
   2. mask_qc.csv 中 fallback=1 的样本（前景占比 < 0.25）直接返回原图
   3. 概率 p 由配置控制（默认 0.5），其余样本保持原图
+  4. 构造时校验 train.csv 覆盖率与 mask 文件存在性：path 对不上或 mask 丢失
+     会静默变成"不替换"，所以直接报错，禁止静默失效
 
 单独预览：python -m src.data.bg_replace --preview 12
 """
@@ -40,6 +42,7 @@ class BackgroundReplacer:
         luma_range: tuple[float, float] = (0.80, 1.25),
         blend: tuple[float, float] = (0.45, 0.80),
         min_ratio: float = 0.25,
+        train_csv: str | Path | None = None,
     ):
         self.prob = prob
         self.feather = feather
@@ -65,6 +68,24 @@ class BackgroundReplacer:
             raise ValueError(f"{qc_csv} 里没有可用 mask（fg_ratio >= {min_ratio} 且 fallback=0）")
         if not self.gallery:
             raise FileNotFoundError(f"背景图库为空: {gal}（放 60-100 张 .jpg/.png）")
+
+        if train_csv is not None:
+            train_paths = {_norm(p) for p in pd.read_csv(train_csv)["path"]}
+            no_entry = train_paths - set(qc["key"])
+            if len(no_entry) > 0.05 * max(len(train_paths), 1):
+                sample = sorted(no_entry)[:3]
+                raise ValueError(
+                    f"mask_qc 覆盖率不足：train.csv {len(train_paths)} 条中 {len(no_entry)} 条"
+                    f"在 {qc_csv} 找不到对应 path，示例: {sample}。"
+                    "通常是 path 列格式不一致（相对路径 vs 绝对路径），"
+                    "不匹配会让背景替换静默失效。"
+                )
+            gone = [m for m in self.masks.values() if not Path(m).is_file()]
+            if gone:
+                raise FileNotFoundError(
+                    f"{len(gone)} 个 mask 文件不存在，例如 {gone[:3]}；"
+                    "mask 列为绝对路径时换机器必须重新生成或重映射路径。"
+                )
 
     # ---------- 内部工具 ----------
     def _load_bg(self, path: str, size: tuple[int, int], rng: random.Random) -> Image.Image:
@@ -139,6 +160,7 @@ def build_bg_replacer(cfg: dict) -> BackgroundReplacer | None:
         gallery_dir=bc.get("gallery_dir", DEFAULT_GALLERY),
         prob=float(bc.get("prob", 0.5)),
         feather=int(bc.get("feather", 3)),
+        train_csv=Path(cfg.get("data", {}).get("split_dir", "data/splits")) / "train.csv",
     )
 
 
