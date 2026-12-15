@@ -18,6 +18,14 @@ data:
   num_workers: 4
   mean: [0.485, 0.456, 0.406]
   std: [0.229, 0.224, 0.225]
+  # 背景替换（E5 用）。默认关闭，开启后只作用于 train split
+  bg_replace:
+    enabled: false
+    prob: 0.5
+    feather: 3
+    mask_dir: data/work/masks
+    qc_csv: data/work/mask_qc.csv
+    gallery_dir: data/external/bg_gallery/backgrounds
 
 model:
   name: resnet18          # cnn | resnet18 | mobilenet_v3_small
