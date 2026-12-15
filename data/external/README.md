@@ -1,6 +1,8 @@
 # 外部测试数据集（背景依赖改进实验）
 
-本目录只存图像，**不入库**（见 .gitignore）；对外可见的元数据就是本 README，
+本目录除 `bg_gallery/`（背景替换素材图库 + 真实场景番茄叶片测试照，92 张，约 34 MB，
+已随仓库提交，见 `bg_gallery/README.md`）外，其余数据集只存图像，**不入库**（见 .gitignore）；
+对外可见的元数据就是本 README、`bg_gallery/` 目录（含两个 manifest CSV），
 以及后续生成到 `data/splits/` 的外部测试集 CSV。
 
 ## PlantDoc（主外部测试集）
@@ -95,6 +97,27 @@
   主要是图库示意图/信息图混入（Early_blight、Tomato leaf 健康类较多），
   Leaf_Mold 类中有数张疑似 late blight / 营养缺素；与"PlantDoc 标签有噪声，
   外部指标只用于相对比较、不追求绝对值"的口径一致。
+
+## bg_gallery（背景替换素材图库 + 真实场景番茄叶片测试照，2026-12-15，已入库）
+
+详见 `bg_gallery/README.md`，两个 manifest 均带来源 URL、作者、许可与署名文本。
+
+- `bg_gallery/backgrounds/`：背景替换素材 60 张，`field` / `soil` / `desktop` 各 20 张；
+  来源 Flickr 58（Openverse 检索）+ Wikimedia Commons 2；许可 CC BY 51 / BY-SA 5 / CC0 4。
+  用途是 copy-paste 背景替换与三态诊断（背景替换）实验的背景池：六类共享、随机抽取背景、
+  不按类别分配；无类别标签，不属于评测数据。
+- `bg_gallery/leaf_test/`：真实场景番茄叶片测试照 32 张，按主导背景分 `field` 15 / `soil` 10 /
+  `desktop` 7；文件名带六分类标签：Early_blight 5、Septoria_leaf_spot 5、Bacterial_spot 1、
+  Late_blight 7、Leaf_Mold 7、healthy 7。来源 Wikimedia Commons 18 + iNaturalist 14；
+  许可 CC BY 15 / BY-SA 13 / CC0 4。
+- 已知缺口与口径：**Bacterial_spot 仅 1 张**（CC 图源里没有更多番茄细菌性斑点病叶片）；
+  标签来自 Commons 标题/分类或 iNaturalist 社区鉴定（high 20 / medium 11 / low 1），未经植保人工复核；
+  `desktop/` 主要是离体叶片放在白纸/木板上拍的。`leaf_test/` 只用于真实场景定性观察与标签噪声讨论，
+  **不参与外部定量指标**——定量外部评测仍只认 `data/splits/external_plantdoc.csv`（613 行）。
+- 质控（2026-12-15）：92 张全部可解码、与 manifest 尺寸/SHA-256 一致；内部 pHash 近重复（≤8）
+  0 对；与 PlantVillage（9350 张）及 PlantDoc（614 张）phash 缓存查重（max_dist=8）均 0 命中。
+  筛选时剔除了 2 张与 PlantDoc 完全相同的 Commons 图（`Late blight on tomato leaf (7871756748).jpg`、
+  `Healthy tomato leaves (7871755330).jpg`），以及 1 张实为水滴灼伤的 `Tomate Blatt Brantfleck.jpg`。
 
 ## 不采用的数据集
 

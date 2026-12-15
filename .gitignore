@@ -11,6 +11,7 @@ venv/
 data/raw/
 data/external/*
 !data/external/README.md
+!data/external/bg_gallery/
 data/splits_dummy/
 data/splits_leaky/
 data/splits/*.png
