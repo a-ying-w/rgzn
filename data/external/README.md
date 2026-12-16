@@ -133,12 +133,17 @@ python scripts/eval_external.py \
     --run-name e1b_resnet18_ft_r100_s42_plantdoc --exp-id e1b
 ```
 
-PlantDoc 613 张上的 clean 外部基线（PV test 为同权重在 PlantVillage 干净测试集上的成绩）：
+PlantDoc 613 张上的 clean 外部基线（PV test 为同一 ckpt 在 PlantVillage test 1403 张上的同入口复测）：
 
-| 模型 | PV test Acc / Macro-F1 | PlantDoc Acc | PlantDoc Macro-F1 | Macro-Recall | Loss |
-|---|---|---|---|---|---|
-| e1b（basic 增强） | 0.9957 / 0.9953 | 0.2887 | 0.1997 | 0.2793 | 2.2295 |
-| e2c（strong 增强） | 0.9929 / 0.9913 | 0.3018 | 0.2099 | 0.2872 | 2.1521 |
+| 模型 | ckpt SHA-256（前 12 位） | PV test Acc / Macro-F1 | PlantDoc Acc | PlantDoc Macro-F1 | Macro-Recall | Loss |
+|---|---|---|---|---|---|---|
+| e1b（basic 增强） | `2600fb1c44dd` | 0.9957 / 0.9953 | 0.2887 | 0.1997 | 0.2793 | 2.2295 |
+| e2c（strong 增强） | `a6a0c248f44a` | 0.9943 / 0.9928 | 0.3018 | 0.2099 | 0.2872 | 2.1521 |
+
+注：`results.csv` 里由 B 机器训练记录的 e2c 行为 0.9929 / 0.9913，与本地 ckpt
+`runs/e2c_resnet18_ft_r100_s42/best.pth` 的复测值 0.9943 / 0.9928 不一致（两份训练产物）；
+外部基线用的是本地 ckpt，PV 对照以同权重复测值为准。e1b 权重与 Release `v1.0-e1b`
+一致（SHA-256 相同），A 用统一入口复测 PV color 为 0.995723 / 0.995317，与上表一致。
 
 各类 F1（PlantDoc）：
 
@@ -152,7 +157,8 @@ PlantDoc 613 张上的 clean 外部基线（PV test 为同权重在 PlantVillage
 | healthy | 63 | 0.0000（0/63） | 0.0312（1/63） |
 
 要点：
-- PV test → PlantDoc 断崖约 −79 点 Macro-F1，直接印证"背景依赖是首要局限"；
+- PV test → PlantDoc 断崖约 −78～−80 点 Macro-F1（e1b −79.56、e2c −78.29），
+  直接印证"背景依赖是首要局限"；
   C 组模型的外部提升以此基线为准（成功口径：PlantDoc Macro-F1 ≥ +5 点且 PV 干净集跌幅 ≤ 1 点）。
 - e2c 比 e1b 仅高 1.0 点（0.2099 vs 0.1997），强增强没有解决跨域问题。
 - 错判集中在健康/细菌性斑点被吞进 Late_blight / Early_blight
