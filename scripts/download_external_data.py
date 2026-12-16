@@ -82,7 +82,7 @@ def download_plantdoc() -> None:
     tree = json.loads(r.stdout)["tree"]
     files = [(e["sha"], e["path"]) for e in tree
              if e["type"] == "blob"
-             and e["path"].startswith(PLANTDOC_DIRS)
+             and "/".join(e["path"].split("/")[:-1]) in PLANTDOC_DIRS
              and os.path.splitext(e["path"])[1].lower() in IMG_EXT]
     print(f"[plantdoc] {len(files)} 个文件")
 

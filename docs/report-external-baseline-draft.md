@@ -20,24 +20,36 @@
   - E1B `runs/e1b_resnet18_ft_r100_s42/best.pth`（SHA-256 `2600fb1c44dd…`，与 Release `v1.0-e1b` 一致，epoch 13）
   - E2C `runs/e2c_resnet18_ft_r100_s42/best.pth`（SHA-256 `a6a0c248f44a…`，本地 ckpt，epoch 8）
 - 变换：ImageNet 归一化，Resize 256 → CenterCrop 224；CPU 推理。
-- 入口：`src/eval.py --split-csv data/splits/external_plantdoc.csv --data-root data/external/plantdoc/raw --no-append`
-  （A 统一入口）与 D 的 `scripts/eval_external.py` 两套实现数字逐位一致（613/613 路径核验）。
-- 产物：`runs/<run>_eval_external_plantdoc_clean/{eval.json, predictions.csv}`；
+- 三套定量（A 统一口径）：PV color（`data/splits/test.csv` + `color/`）、
+  PV segmented（同 CSV + `--set data.variant=segmented`，`segmented/`）、
+  PlantDoc（`--split-csv data/splits/external_plantdoc.csv --data-root data/external/plantdoc/raw`）。
+- 入口：`src/eval.py --no-append`（A 统一入口）与 D 的 `scripts/eval_external.py` 两套实现数字逐位一致（613/613 路径核验）。
+- 产物：`runs/<run>_eval_external_plantdoc_clean/{eval.json, predictions.csv}`（外部）、
+  `runs/<run>_eval_segmented_clean/{eval.json, predictions.csv}`（PV segmented）；
   CSV 含逐图六类置信度与 `group_id`，`eval.json` 记录 ckpt 与 CSV 的 SHA-256。
 
 ## 3. 结果
 
-### 3.1 总体（clean）
+### 3.1 总体（三套定量，clean）
 
-| 模型 | PV test Acc / Macro-F1 | PlantDoc Acc | PlantDoc Macro-F1 | Macro-Recall |
-|---|---|---|---|---:|
-| E1B（basic 增强） | 0.9957 / 0.9953 | 0.2887 | **0.1997** | 0.2793 |
-| E2C（strong 增强） | 0.9943 / 0.9928 | 0.3018 | **0.2099** | 0.2872 |
+| 模型 | PV color Acc / Macro-F1 | PV segmented Acc / Macro-F1 | PlantDoc Acc / Macro-F1 |
+|---|---|---|---|
+| E1B（basic 增强） | 0.9957 / 0.9953 | 0.6835 / 0.6571 | 0.2887 / 0.1997 |
+| E2C（strong 增强） | 0.9943 / 0.9928 | **0.9401 / 0.9358** | 0.3018 / 0.2099 |
 
 - E1B 从 PV color 到 PlantDoc：Acc 下降 70.70 点、Macro-F1 下降 79.56 点；
   E2C：Acc 下降 69.25 点、Macro-F1 下降 78.29 点。**跨域断崖约 −79 点。**
-- E2C 相对 E1B：PlantDoc 上仅 +1.02 点 Macro-F1（+1.31 点 Acc）——强增强没有解决背景依赖，
-  两种训练配方在真实场景都只有约 20% Macro-F1。
+- **PV color → PV segmented 跌幅**：E1B Acc −31.22 点 / Macro-F1 −33.82 点
+  （与答辩口径 −33.8 一致）；E2C 仅 Acc −5.42 点 / Macro-F1 −5.70 点——
+  强增强（RandAugment + RandomErasing）大幅缓解了"合成去背景图"上的退化
+  （E2C segmented 逐类 recall 最低 Leaf_Mold 0.867；E1B segmented 上 healthy 0.238 / Leaf_Mold 0.266）。
+- **但 E2C 相对 E1B 在真实场景 PlantDoc 上仅 +1.02 点 Macro-F1（+1.31 点 Acc）**：
+  "PV segmented 跌得少 ≠ 真实场景可用"，强增强没有解决背景依赖，两种配方在真实场景都只有约
+  20% Macro-F1。外部基线约 0.20，C 组目标（≥ +5 点，约 ≥ 0.25）以此为准。
+- 注：本地复测 E1B segmented 为 0.683535 / 0.657136（与历史 0.6571 一致），
+  A 用统一入口复测 0.682823 / 0.655573，差约 0.15 点（疑机器/库版本预处理差异）。
+  E2C 的 PV color 为本地 ckpt 复测值；`results.csv` 中 e2c 行的 0.9929 / 0.9913 来自另一份训练产物
+  （B 机器），不是同一权重，报告中不混用。
 
 ### 3.2 逐类 F1（PlantDoc 613）
 
@@ -60,18 +72,62 @@
 - 解读：PV 上靠"干净背景下的病斑颜色/纹理"区分，换到真实背景后健康叶与病叶的
   全局统计不再可分，模型向先验大类坍缩。此即后续 C 组（背景替换 p=0.5）要攻击的点。
 
+### 3.4 真实场景叶片照定性（leaf_test 32 张，原图，不计定量）
+
+| 模型 | N | Acc | Macro-F1 | 分背景 Acc（field / soil / desktop） |
+|---|---:|---:|---:|---|
+| E1B | 32 | 0.3125 | 0.2900 | 0.333 / 0.400 / 0.143 |
+| E2C | 32 | 0.3438 | 0.2192 | 0.333 / 0.300 / 0.429 |
+
+- 数据：`data/external/bg_gallery/leaf_test/` 32 张（field 15 / soil 10 / desktop 7），
+  标签来自 Commons/iNat 元数据、未经植保复核，Bacterial_spot 仅 1 张（low）；只作定性，不计入定量指标。
+- 预测严重向 Early_blight / Late_blight 坍缩：E1B 预测分布 EB 17 / LB 11 / Bact 2 / Septoria 2
+  （Leaf_Mold、healthy 均 0）；E2C LB 18 / EB 12 / healthy 2（其余 0）。
+  healthy 7 张：E1B 0 中、E2C 2 中；Leaf_Mold 7 张两者全错；Septoria 5 张 E1B 1 中、E2C 0 中。
+- 置信度：错答平均置信度不低于答对（E1B 0.692 vs 0.659；E2C 0.678 vs 0.615），
+  真实场景下模型过自信，不能靠置信度阈值过滤错例。
+- 与 PlantDoc 方向一致（真实场景 0.2–0.3、流向 EB/LB），作为定性佐证（样本小、标签有噪声）。
+
 ## 4. 需同时说明的局限
 
 1. PlantDoc 标签有噪声（10–15% 抽查存疑、6 对跨类同图、图库示意图混入），
    绝对值不能当无噪声真值；本表只用于模型间相对比较与 C 组前后对比。
 2. E2C 的 PV test 用本地 ckpt 复测为 0.9943 / 0.9928；`results.csv` 中 e2c 行的
    0.9929 / 0.9913 来自另一份训练产物（B 机器），不是同一权重，报告中不混用。
-3. 外部定量只有 PlantDoc 一个集合；孟加拉集仅定性、不计指标。
-4. 改进结果（C 组 / 三态诊断）待 C、B 产出后由 A/D 按同一流程补齐。
+3. 外部定量只有 PlantDoc 一个集合；孟加拉集仅定性、不计指标；leaf_test 32 张只作定性。
+4. 改进结果（C 组 e5a / 三态诊断）待 C、B 产出后由 A/D 按同一流程补齐。
 
-## 5. 可引用文件
+## 5. 待补：C 组（e5a）与三态诊断（模板）
+
+**成功口径（v2.3）**：C 组 e5a 相对 E1B：PlantDoc Macro-F1 提升 ≥ +5 点（约 ≥ 0.25），
+且 PV color 干净集跌幅 ≤ 1 点。补充判定（A 确认）：提升 ≥ 3 但未达 5 点、且三态诊断方向一致 →
+"方向有效（未达 5 点目标）"；不混写为"成功达标"，也不据此判失败。
+
+表 5-1 e5a 三套定量（待 C 权重出来后用统一入口填写）
+
+| 模型 | PV color Acc / F1 | PV segmented Acc / F1 | PlantDoc Acc / F1 | PlantDoc 提升（点） | PV color 跌幅（点） | 判定 |
+|---|---|---|---|---|---|---|
+| E1B（基线） | 0.9957 / 0.9953 | 0.6835 / 0.6571 | 0.2887 / 0.1997 | — | — | — |
+| E2C（对照） | 0.9943 / 0.9928 | 0.9401 / 0.9358 | 0.3018 / 0.2099 | +1.02 | −0.25（F1） | 未达标 |
+| e5a（C 组） | 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
+
+表 5-2 三态诊断（待 B 的 mask / 三态图到位；A 统一入口 `--condition normal|foreground|background`）
+
+| 模型 | normal Acc / F1 | foreground Acc / F1 | background Acc / F1 | 说明 |
+|---|---|---|---|---|
+| E1B | 待填 | 待填 | 待填 | |
+| E2C | 待填 | 待填 | 待填 | PV segmented 0.9401/0.9358 可作 foreground 参照 |
+| e5a | 待填 | 待填 | 待填 | |
+
+- 三态输入约定待 B 明确：三态图输出目录、命名规则、CSV（`path,class_name,group_id`）；
+  D 负责按 `condition` 汇总 `predictions.csv`（Acc / Macro-F1 / 逐类 / 混淆矩阵）。
+- 现阶段无 mask 可做的部分：PV color vs PV segmented 对比已有（见 3.1）；
+  foreground / background 及 leaf_test / 孟加拉三态待 B 产物到位后补。
+
+## 6. 可引用文件
 
 - `data/splits/external_plantdoc.csv`（613 行）
 - `data/external/README.md`（数据来源、查重、口径、外部基线小节）
 - `scripts/eval_external.py`、`src/eval.py --split-csv`
-- `outputs/external/eval/summary.csv`、`runs/*_eval_external_plantdoc_clean/eval.json`
+- `outputs/external/eval/summary.csv`、`outputs/external/eval/leaf_test_diag.md`
+- `runs/*_eval_external_plantdoc_clean/eval.json`、`runs/*_eval_segmented_clean/eval.json`
