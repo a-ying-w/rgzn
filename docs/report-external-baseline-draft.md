@@ -137,27 +137,29 @@
 
 ### 5.1 E5 实施核验备注（2026-12-16，D）
 
-- B 交付 `masks_e5.zip`：9350 张二值 mask（train 6544 / val 1403 / test 1403），
-  压缩包内只有 PNG、暂缺 `mask_qc.csv`（已反馈 B 补发）；`scripts/build_masks.py`
-  在 `feat/b-bg-replace`（b424a14）待合入 main。
+- B 交付 `masks_e5.zip`（9350 张二值 mask：train 6544 / val 1403 / test 1403）与
+  `mask_qc.csv`（9350 行，mask 列为相对仓库根路径，需在仓库根目录运行/训练）；
+  `scripts/build_masks.py` 已随 PR #32 合入 main。
 - 启动校验口径澄清：`src/data/bg_replace.py` 的 95% 检查是 `train.csv` 的 path
   在 `mask_qc.csv` 中的**覆盖率**（`no_entry > 5%` 才报错），不是可替换率；
   B 每张图都有 mask（覆盖率 100%）可直接通过，**不需要降阈值或给 Late blight 设例外**。
   `fallback=1` 样本按设计跳过替换、保留原图。
-- D 按交付 PNG 反算 `fg_ratio`（`(mask>0).mean()`，与 `build_masks.py` 同公式）作
-  临时 qc 实测：整体 fallback 9.22%（862/9350），train 8.99%（588/6544），
+- 正式 `mask_qc.csv` 已与 D 按交付 PNG 反算（`(mask>0).mean()`，与 `build_masks.py`
+  同公式）逐条核对一致（9350 行 path 集合相等、0 缺 mask、0 err、`fg_ratio`/`fallback`
+  完全一致）：整体 fallback 9.22%（862/9350），train 8.99%（588/6544），
   train 可替换 5956/6544 = 91.0%；train 分病种 fallback：Late blight 26.9%、
   Leaf Mold 11.6%、Septoria 8.2%、healthy 2.3%、Bacterial_spot 1.1%、Early_blight 1.1%。
-  （B 消息中的 Late blight 约 32% / Septoria 13% 与最终 PNG 反算不一致，疑似 retry
-  前旧 qc 数字，待正式 qc 到位后复核。）
+  （B 先前口头的 Late blight 约 32% / Septoria 13% 是 retry 前旧值，报告以最终版为准。）
 - 对实验的含义：名义 `prob=0.5` 下 train 实际替换率约 45.5%，Late blight 约 36.5%；
   fallback 集中于 Late blight 是 u2net 对大面积枯死组织的固有局限，需写入局限讨论。
-  `BackgroundReplacer` 初始化、可替换样本合成、fallback 原样返回均已用反算 qc 实测通过。
+  `BackgroundReplacer` 用正式 qc + 交付 mask 的初始化、可替换样本合成、fallback
+  原样返回均已实测通过（`data/work/` 就地布局）。
 - `scripts/eval_bg_exp.py` 已备好：e5a 权重出来后一条命令依次跑 PV color / PV segmented /
   PlantDoc 三套定量（`--no-append`），自动对照 E1B 基线输出表 5-1 行与成功口径判定。
-- 端到端冒烟：在 `data/work/` 放好反算 qc + 交付 mask 后，用 `configs/e5a_bg_replace.yaml`
-  跑 1 epoch 小样本（train 12 / val 1403 / test 1403，`--no-append`）完整通过（exit 0，
-  `runs/_smoke_e5a/`），确认 C 解压 mask + 放 qc 后可直接开训。
+- 端到端冒烟：在 `data/work/` 放好 mask + qc（与正式 qc 逐条一致）后，用
+  `configs/e5a_bg_replace.yaml` 跑 1 epoch 小样本（train 12 / val 1403 / test 1403，
+  `--no-append`）完整通过（exit 0，`runs/_smoke_e5a/`，已清理），
+  确认 C 解压 mask + 放 qc 后可直接开训。
 
 ## 6. 可引用文件
 
