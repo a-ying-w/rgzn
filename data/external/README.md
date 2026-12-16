@@ -1,6 +1,8 @@
 # 外部测试数据集（背景依赖改进实验）
 
-本目录只存图像，**不入库**（见 .gitignore）；对外可见的元数据就是本 README，
+本目录除 `bg_gallery/`（背景替换素材图库 + 真实场景番茄叶片测试照，92 张，约 34 MB，
+已随仓库提交，见 `bg_gallery/README.md`）外，其余数据集只存图像，**不入库**（见 .gitignore）；
+对外可见的元数据就是本 README、`bg_gallery/` 目录（含两个 manifest CSV），
 以及后续生成到 `data/splits/` 的外部测试集 CSV。
 
 ## PlantDoc（主外部测试集）
@@ -95,6 +97,75 @@
   主要是图库示意图/信息图混入（Early_blight、Tomato leaf 健康类较多），
   Leaf_Mold 类中有数张疑似 late blight / 营养缺素；与"PlantDoc 标签有噪声，
   外部指标只用于相对比较、不追求绝对值"的口径一致。
+
+## bg_gallery（背景替换素材图库 + 真实场景番茄叶片测试照，2026-12-15，已入库）
+
+详见 `bg_gallery/README.md`，两个 manifest 均带来源 URL、作者、许可与署名文本。
+
+- `bg_gallery/backgrounds/`：背景替换素材 60 张，`field` / `soil` / `desktop` 各 20 张；
+  来源 Flickr 58（Openverse 检索）+ Wikimedia Commons 2；许可 CC BY 51 / BY-SA 5 / CC0 4。
+  用途是 copy-paste 背景替换与三态诊断（背景替换）实验的背景池：六类共享、随机抽取背景、
+  不按类别分配；无类别标签，不属于评测数据。
+- `bg_gallery/leaf_test/`：真实场景番茄叶片测试照 32 张，按主导背景分 `field` 15 / `soil` 10 /
+  `desktop` 7；文件名带六分类标签：Early_blight 5、Septoria_leaf_spot 5、Bacterial_spot 1、
+  Late_blight 7、Leaf_Mold 7、healthy 7。来源 Wikimedia Commons 18 + iNaturalist 14；
+  许可 CC BY 15 / BY-SA 13 / CC0 4。
+- 已知缺口与口径：**Bacterial_spot 仅 1 张**（CC 图源里没有更多番茄细菌性斑点病叶片）；
+  标签来自 Commons 标题/分类或 iNaturalist 社区鉴定（high 20 / medium 11 / low 1），未经植保人工复核；
+  `desktop/` 主要是离体叶片放在白纸/木板上拍的。`leaf_test/` 只用于真实场景定性观察与标签噪声讨论，
+  **不参与外部定量指标**——定量外部评测仍只认 `data/splits/external_plantdoc.csv`（613 行）。
+- 质控（2026-12-15）：92 张全部可解码、与 manifest 尺寸/SHA-256 一致；内部 pHash 近重复（≤8）
+  0 对；与 PlantVillage（9350 张）及 PlantDoc（614 张）phash 缓存查重（max_dist=8）均 0 命中。
+  筛选时剔除了 2 张与 PlantDoc 完全相同的 Commons 图（`Late blight on tomato leaf (7871756748).jpg`、
+  `Healthy tomato leaves (7871755330).jpg`），以及 1 张实为水滴灼伤的 `Tomate Blatt Brantfleck.jpg`。
+
+## 外部基线结果（2026-12-15，D 跑）
+
+评测脚本：`scripts/eval_external.py`（复用 `src` 的 LeafDataset / build_eval_transform / evaluate，
+直接读 `data/splits/external_plantdoc.csv` 与 `plantdoc/raw/`，不依赖 `data/splits/test.csv`，
+不改 `results/results.csv`）。产物写到 `outputs/external/eval/<run_name>/eval.json`
+（含逐类 precision/recall 与混淆矩阵）和 `outputs/external/eval/summary.csv`（`outputs/` 不入库）。
+
+```
+python scripts/eval_external.py \
+    --config configs/e1_resnet18_ft.yaml \
+    --ckpt runs/e1b_resnet18_ft_r100_s42/best.pth \
+    --run-name e1b_resnet18_ft_r100_s42_plantdoc --exp-id e1b
+```
+
+PlantDoc 613 张上的 clean 外部基线（PV test 为同一 ckpt 在 PlantVillage test 1403 张上的同入口复测）：
+
+| 模型 | ckpt SHA-256（前 12 位） | PV test Acc / Macro-F1 | PlantDoc Acc | PlantDoc Macro-F1 | Macro-Recall | Loss |
+|---|---|---|---|---|---|---|
+| e1b（basic 增强） | `2600fb1c44dd` | 0.9957 / 0.9953 | 0.2887 | 0.1997 | 0.2793 | 2.2295 |
+| e2c（strong 增强） | `a6a0c248f44a` | 0.9943 / 0.9928 | 0.3018 | 0.2099 | 0.2872 | 2.1521 |
+
+注：`results.csv` 里由 B 机器训练记录的 e2c 行为 0.9929 / 0.9913，与本地 ckpt
+`runs/e2c_resnet18_ft_r100_s42/best.pth` 的复测值 0.9943 / 0.9928 不一致（两份训练产物）；
+外部基线用的是本地 ckpt，PV 对照以同权重复测值为准。e1b 权重与 Release `v1.0-e1b`
+一致（SHA-256 相同），A 用统一入口复测 PV color 为 0.995723 / 0.995317，与上表一致。
+
+各类 F1（PlantDoc）：
+
+| 类别 | support | e1b | e2c |
+|---|---|---|---|
+| Bacterial_spot | 110 | 0.0160 | 0.0488 |
+| Early_blight | 88 | 0.3238 | 0.3345 |
+| Late_blight | 110 | 0.4558 | 0.4220 |
+| Leaf_Mold | 91 | 0.0588 | 0.1042 |
+| Septoria_leaf_spot | 151 | 0.3439 | 0.3188 |
+| healthy | 63 | 0.0000（0/63） | 0.0312（1/63） |
+
+要点：
+- PV test → PlantDoc 断崖约 −78～−80 点 Macro-F1（e1b −79.56、e2c −78.29），
+  直接印证"背景依赖是首要局限"；
+  C 组模型的外部提升以此基线为准（成功口径：PlantDoc Macro-F1 ≥ +5 点且 PV 干净集跌幅 ≤ 1 点）。
+- e2c 比 e1b 仅高 1.0 点（0.2099 vs 0.1997），强增强没有解决跨域问题。
+- 错判集中在健康/细菌性斑点被吞进 Late_blight / Early_blight
+  （e1b：healthy→Late_blight 36/63、Bacterial_spot→Early_blight 75/110；
+  e2c：healthy→Late_blight 48/63、Bacterial_spot→Late_blight 48/110），
+  Septoria 与 Leaf_Mold 也大量混入 Early_blight / Late_blight。
+- 外部指标只作相对比较（PlantDoc 有约 10–15% 标签噪声，见上节抽查）。
 
 ## 不采用的数据集
 
