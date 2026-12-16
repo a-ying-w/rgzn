@@ -46,6 +46,10 @@
 - **但 E2C 相对 E1B 在真实场景 PlantDoc 上仅 +1.02 点 Macro-F1（+1.31 点 Acc）**：
   "PV segmented 跌得少 ≠ 真实场景可用"，强增强没有解决背景依赖，两种配方在真实场景都只有约
   20% Macro-F1。外部基线约 0.20，C 组目标（≥ +5 点，约 ≥ 0.25）以此为准。
+- 平凡基线参照（仅用标签计算，不涉及模型）：PlantDoc 613 张上均匀随机预测 Macro-F1 ≈ 0.164
+  （6 类期望 1/6 ≈ 0.167）、Accuracy ≈ 0.167；多数类（Septoria 151/613）全猜它
+  Acc 0.246 / Macro-F1 0.066。E1B/E2C 的 Macro-F1 0.20/0.21 仅略高于随机水平
+  （约 +3～+4 点），说明模型在真实背景上基本没有可用的判别信息。
 - 注：本地复测 E1B segmented 为 0.683535 / 0.657136（与历史 0.6571 一致），
   A 用统一入口复测 0.682823 / 0.655573，差约 0.15 点（疑机器/库版本预处理差异）。
   E2C 的 PV color 为本地 ckpt 复测值；`results.csv` 中 e2c 行的 0.9929 / 0.9913 来自另一份训练产物
@@ -87,6 +91,13 @@
 - 置信度：错答平均置信度不低于答对（E1B 0.692 vs 0.659；E2C 0.678 vs 0.615），
   真实场景下模型过自信，不能靠置信度阈值过滤错例。
 - 与 PlantDoc 方向一致（真实场景 0.2–0.3、流向 EB/LB），作为定性佐证（样本小、标签有噪声）。
+- **补充：孟加拉 302 张唯一照片（田间手机实拍，无可用标签，仅看预测分布）**：
+  E1B 预测 Late_blight 237（78.5%）/ Early_blight 58（19.2%）/ Septoria 7（2.3%），
+  healthy、Leaf_Mold、Bacterial_spot 均为 0；E2C 预测 Late_blight 273（90.4%）/
+  Early_blight 29（9.6%），其余全 0。平均最大置信度 E1B 0.743、E2C 0.821
+  （≥0.9 占比 14.9% / 30.5%）。无真值标签不算准确率，只作预测坍缩与过自信的定性佐证；
+  731 个 jpg 按 `IMG_XXXX` 归并取 302 张唯一照片（各取 1 份），
+  明细见 `outputs/external/eval/bangladesh302_diag.md`。
 
 ## 4. 需同时说明的局限
 
@@ -123,6 +134,30 @@
   D 负责按 `condition` 汇总 `predictions.csv`（Acc / Macro-F1 / 逐类 / 混淆矩阵）。
 - 现阶段无 mask 可做的部分：PV color vs PV segmented 对比已有（见 3.1）；
   foreground / background 及 leaf_test / 孟加拉三态待 B 产物到位后补。
+
+### 5.1 E5 实施核验备注（2026-12-16，D）
+
+- B 交付 `masks_e5.zip`：9350 张二值 mask（train 6544 / val 1403 / test 1403），
+  压缩包内只有 PNG、暂缺 `mask_qc.csv`（已反馈 B 补发）；`scripts/build_masks.py`
+  在 `feat/b-bg-replace`（b424a14）待合入 main。
+- 启动校验口径澄清：`src/data/bg_replace.py` 的 95% 检查是 `train.csv` 的 path
+  在 `mask_qc.csv` 中的**覆盖率**（`no_entry > 5%` 才报错），不是可替换率；
+  B 每张图都有 mask（覆盖率 100%）可直接通过，**不需要降阈值或给 Late blight 设例外**。
+  `fallback=1` 样本按设计跳过替换、保留原图。
+- D 按交付 PNG 反算 `fg_ratio`（`(mask>0).mean()`，与 `build_masks.py` 同公式）作
+  临时 qc 实测：整体 fallback 9.22%（862/9350），train 8.99%（588/6544），
+  train 可替换 5956/6544 = 91.0%；train 分病种 fallback：Late blight 26.9%、
+  Leaf Mold 11.6%、Septoria 8.2%、healthy 2.3%、Bacterial_spot 1.1%、Early_blight 1.1%。
+  （B 消息中的 Late blight 约 32% / Septoria 13% 与最终 PNG 反算不一致，疑似 retry
+  前旧 qc 数字，待正式 qc 到位后复核。）
+- 对实验的含义：名义 `prob=0.5` 下 train 实际替换率约 45.5%，Late blight 约 36.5%；
+  fallback 集中于 Late blight 是 u2net 对大面积枯死组织的固有局限，需写入局限讨论。
+  `BackgroundReplacer` 初始化、可替换样本合成、fallback 原样返回均已用反算 qc 实测通过。
+- `scripts/eval_bg_exp.py` 已备好：e5a 权重出来后一条命令依次跑 PV color / PV segmented /
+  PlantDoc 三套定量（`--no-append`），自动对照 E1B 基线输出表 5-1 行与成功口径判定。
+- 端到端冒烟：在 `data/work/` 放好反算 qc + 交付 mask 后，用 `configs/e5a_bg_replace.yaml`
+  跑 1 epoch 小样本（train 12 / val 1403 / test 1403，`--no-append`）完整通过（exit 0，
+  `runs/_smoke_e5a/`），确认 C 解压 mask + 放 qc 后可直接开训。
 
 ## 6. 可引用文件
 
