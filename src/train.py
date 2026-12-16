@@ -58,12 +58,12 @@ def build_optimizer(model: nn.Module, cfg: dict) -> torch.optim.Optimizer:
     return torch.optim.AdamW(groups)
 
 
-def evaluate(model, loader, criterion, device, cfg, class_names) -> dict:
-    """返回 A 的 summarize 指标 + 损失 + 逐类指标 + 混淆矩阵。"""
+def evaluate(model, loader, criterion, device, cfg, class_names, return_outputs=False):
+    """返回汇总指标；评测入口可选读取逐图预测与六类概率。"""
     amp = bool(cfg["train"].get("amp", True)) and device.type == "cuda"
     model.eval()
     total, n = 0.0, 0
-    preds, targets = [], []
+    preds, targets, probabilities = [], [], []
     with torch.no_grad():
         for x, y in loader:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
@@ -74,6 +74,8 @@ def evaluate(model, loader, criterion, device, cfg, class_names) -> dict:
             n += y.size(0)
             preds.append(logits.argmax(1).cpu())
             targets.append(y.cpu())
+            if return_outputs:
+                probabilities.append(torch.softmax(logits.float(), dim=1).cpu())
 
     y_true = torch.cat(targets).numpy()
     y_pred = torch.cat(preds).numpy()
@@ -88,6 +90,13 @@ def evaluate(model, loader, criterion, device, cfg, class_names) -> dict:
         class_names[i]: float(p) for i, p in enumerate(per_class_precision(cm))
     }
     out["confusion_matrix"] = cm.tolist()
+    if return_outputs:
+        outputs = {
+            "y_true": y_true,
+            "y_pred": y_pred,
+            "probabilities": torch.cat(probabilities).numpy(),
+        }
+        return out, outputs
     return out
 
 

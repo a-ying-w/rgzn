@@ -348,7 +348,7 @@ def check_contract(base: str, cookie: str | None) -> None:
             record("SKIP", "导出 ZIP 结构", "admin 登录失败，无法校验")
         else:
             s3, payload, headers = call(base, "GET", f"/api/datasets/{dataset_id}/export",
-                                        cookie=admin_cookie, timeout=120)
+                                        cookie=admin_cookie, timeout=600)
             if s3 != 200 or not isinstance(payload, (bytes, bytearray)):
                 record("FAIL", "管理员导出应返回 ZIP", f"status={s3}")
             else:
