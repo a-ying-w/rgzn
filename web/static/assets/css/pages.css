@@ -1094,6 +1094,10 @@
   display: none;
 }
 
+.cam-panel .stage:not(.is-empty) .stage-empty {
+  display: none;
+}
+
 .stage-empty {
   padding: 0 16px;
   font-size: 12.5px;
