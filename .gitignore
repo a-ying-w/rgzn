@@ -17,6 +17,8 @@ data/splits_leaky/
 data/splits/*.png
 # 本地工作产物（E5 的 mask 缓存 / mask_qc / 预览图 / 中间 zip，不入库）
 data/work/
+# 本地截图/视觉复核产物（答辩材料副本、导出 PDF 页图等，不入库）
+.screenshots/
 runs/
 outputs/
 dist/
