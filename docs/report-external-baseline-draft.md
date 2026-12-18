@@ -1,4 +1,4 @@
-# 背景依赖外部基线素材稿（D 整理，2026-12-16）
+# 背景依赖外部基线素材稿（D 整理，2026-12-16；2026-12-17 按 A 复核口径更新）
 
 > 对应"降低背景依赖"改进实验（方案 v2.3）。供报告/答辩材料直接取用；数字来源
 > `data/external/README.md` 与 `outputs/external/eval/`。
@@ -18,12 +18,15 @@
 
 - 权重：
   - E1B `runs/e1b_resnet18_ft_r100_s42/best.pth`（SHA-256 `2600fb1c44dd…`，与 Release `v1.0-e1b` 一致，epoch 13）
-  - E2C `runs/e2c_resnet18_ft_r100_s42/best.pth`（SHA-256 `a6a0c248f44a…`，本地 ckpt，epoch 8）
+  - E2C `runs/e2c_resnet18_ft_r100_s42/best.pth`（SHA-256 `a6a0c248f44a…`，epoch 8；已上传 Release
+    [`v1.0-e2c`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-e2c) 资产 `e2c_resnet18_ft_r100_s42_best.pth`，
+    GitHub 返回 digest 与本地 SHA-256 一致）
 - 变换：ImageNet 归一化，Resize 256 → CenterCrop 224；CPU 推理。
 - 三套定量（A 统一口径）：PV color（`data/splits/test.csv` + `color/`）、
   PV segmented（同 CSV + `--set data.variant=segmented`，`segmented/`）、
   PlantDoc（`--split-csv data/splits/external_plantdoc.csv --data-root data/external/plantdoc/raw`）。
-- 入口：`src/eval.py --no-append`（A 统一入口）与 D 的 `scripts/eval_external.py` 两套实现数字逐位一致（613/613 路径核验）。
+- 入口：`src/eval.py --no-append`（唯一评测入口）；D 原 `scripts/eval_external.py` 已废弃删除
+  （此前与统一入口 613/613 路径核对逐位一致，保留两套并行实现易口径分叉）。
 - 产物：`runs/<run>_eval_external_plantdoc_clean/{eval.json, predictions.csv}`（外部）、
   `runs/<run>_eval_segmented_clean/{eval.json, predictions.csv}`（PV segmented）；
   CSV 含逐图六类置信度与 `group_id`，`eval.json` 记录 ckpt 与 CSV 的 SHA-256。
@@ -34,13 +37,13 @@
 
 | 模型 | PV color Acc / Macro-F1 | PV segmented Acc / Macro-F1 | PlantDoc Acc / Macro-F1 |
 |---|---|---|---|
-| E1B（basic 增强） | 0.9957 / 0.9953 | 0.6835 / 0.6571 | 0.2887 / 0.1997 |
+| E1B（basic 增强） | 0.9957 / 0.9953 | 0.6828 / 0.6556 | 0.2887 / 0.1997 |
 | E2C（strong 增强） | 0.9943 / 0.9928 | **0.9401 / 0.9358** | 0.3018 / 0.2099 |
 
 - E1B 从 PV color 到 PlantDoc：Acc 下降 70.70 点、Macro-F1 下降 79.56 点；
   E2C：Acc 下降 69.25 点、Macro-F1 下降 78.29 点。**跨域断崖约 −79 点。**
-- **PV color → PV segmented 跌幅**：E1B Acc −31.22 点 / Macro-F1 −33.82 点
-  （与答辩口径 −33.8 一致）；E2C 仅 Acc −5.42 点 / Macro-F1 −5.70 点——
+- **PV color → PV segmented 跌幅**：E1B Acc −31.29 点 / Macro-F1 −33.97 点（统一口径，与答辩口径 −33.8 同量级）；
+  E2C 仅 Acc −5.42 点 / Macro-F1 −5.70 点——
   强增强（RandAugment + RandomErasing）大幅缓解了"合成去背景图"上的退化
   （E2C segmented 逐类 recall 最低 Leaf_Mold 0.867；E1B segmented 上 healthy 0.238 / Leaf_Mold 0.266）。
 - **但 E2C 相对 E1B 在真实场景 PlantDoc 上仅 +1.02 点 Macro-F1（+1.31 点 Acc）**：
@@ -50,10 +53,12 @@
   （6 类期望 1/6 ≈ 0.167）、Accuracy ≈ 0.167；多数类（Septoria 151/613）全猜它
   Acc 0.246 / Macro-F1 0.066。E1B/E2C 的 Macro-F1 0.20/0.21 仅略高于随机水平
   （约 +3～+4 点），说明模型在真实背景上基本没有可用的判别信息。
-- 注：本地复测 E1B segmented 为 0.683535 / 0.657136（与历史 0.6571 一致），
-  A 用统一入口复测 0.682823 / 0.655573，差约 0.15 点（疑机器/库版本预处理差异）。
-  E2C 的 PV color 为本地 ckpt 复测值；`results.csv` 中 e2c 行的 0.9929 / 0.9913 来自另一份训练产物
-  （B 机器），不是同一权重，报告中不混用。
+- 注：E1B PV segmented 统一口径采用 A 的复测值 `0.682823 / 0.655573`（Release 验收权重 + 确定性评测）；
+  D 本地同命令复测为 `0.683535 / 0.657136`（与历史 e4a 行 0.6571 一致），差约 0.15 点（约 1 张图）。
+  `results.csv` 按只追加原则不改、历史 e4a 行保留；后续 A/B/C 对比统一用 `0.6556`。
+  E2C 的 PV color / segmented 为 D 本地 ckpt 复测值；`results.csv` 中 e2c 行的 0.9929 / 0.9913 来自另一份训练产物
+  （B 机器），不是同一权重，报告中不混用；E2C 权重已上传 Release `v1.0-e2c`
+  （SHA-256 `a6a0c248…`），A 尚未独立复核三套数字。
 
 ### 3.2 逐类 F1（PlantDoc 613）
 
@@ -105,35 +110,59 @@
    绝对值不能当无噪声真值；本表只用于模型间相对比较与 C 组前后对比。
 2. E2C 的 PV test 用本地 ckpt 复测为 0.9943 / 0.9928；`results.csv` 中 e2c 行的
    0.9929 / 0.9913 来自另一份训练产物（B 机器），不是同一权重，报告中不混用。
+   E2C 权重已上传 Release `v1.0-e2c`（SHA-256 `a6a0c248…`），A 尚未独立复核三套数字。
 3. 外部定量只有 PlantDoc 一个集合；孟加拉集仅定性、不计指标；leaf_test 32 张只作定性。
-4. 改进结果（C 组 e5a / 三态诊断）待 C、B 产出后由 A/D 按同一流程补齐。
+4. 改进结果（C 组 e5a / 三态诊断）已有 C 报告值（见第 5 节表 5-1 / 表 5-2，候选达标），
+   但尚未经 A 用统一入口独立复跑验收；e5a 权重与三态输入产物待共享。
 
-## 5. 待补：C 组（e5a）与三态诊断（模板）
+## 5. C 组（e5a）与三态诊断（已回填 C 报告值，待 A 独立复跑验收）
 
 **成功口径（v2.3）**：C 组 e5a 相对 E1B：PlantDoc Macro-F1 提升 ≥ +5 点（约 ≥ 0.25），
 且 PV color 干净集跌幅 ≤ 1 点。补充判定（A 确认）：提升 ≥ 3 但未达 5 点、且三态诊断方向一致 →
 "方向有效（未达 5 点目标）"；不混写为"成功达标"，也不据此判失败。
 
-表 5-1 e5a 三套定量（待 C 权重出来后用统一入口填写）
+**结果来源（C 在 Issue #27 报告，2026-12-18）**：e5a 权重 `runs/e5a_resnet18_ft_r100_s42/best.pth`
+（best_epoch=13，SHA-256 `1b4ce150069ea3846beb141b9076f5a4b702b00b2040035c09f5100e71f35ab4`）；
+配方为 E1B + 背景替换 p=0.5；基线统一用官方 Release `v1.0-e1b` 权重
+（`2600fb1c44dd…`，PlantDoc Macro-F1 0.1997）。**切勿混用早期"本地重训 E1B 作基线"的数字**
+（那组 PlantDoc 提升为 +4.29 点，不达 5 点）。
+
+表 5-1 e5a 三套定量（C 报告；A 已核对算术口径一致，待独立复跑验收）
 
 | 模型 | PV color Acc / F1 | PV segmented Acc / F1 | PlantDoc Acc / F1 | PlantDoc 提升（点） | PV color 跌幅（点） | 判定 |
 |---|---|---|---|---|---|---|
-| E1B（基线） | 0.9957 / 0.9953 | 0.6835 / 0.6571 | 0.2887 / 0.1997 | — | — | — |
+| E1B（基线） | 0.9957 / 0.9953 | 0.6828 / 0.6556 | 0.2887 / 0.1997 | — | — | — |
 | E2C（对照） | 0.9943 / 0.9928 | 0.9401 / 0.9358 | 0.3018 / 0.2099 | +1.02 | −0.25（F1） | 未达标 |
-| e5a（C 组） | 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
+| e5a（C 组） | 0.9943 / 0.9943 | 0.9337 / 0.9294 | 0.3573 / 0.2608 | +6.11 | −0.10（F1） | **成功达标（候选，待 A 独立复跑验收）** |
 
-表 5-2 三态诊断（待 B 的 mask / 三态图到位；A 统一入口 `--condition normal|foreground|background`）
+表 5-2 三态诊断（test，1403 × 3；C 报告，待 A 独立复跑验收）
 
 | 模型 | normal Acc / F1 | foreground Acc / F1 | background Acc / F1 | 说明 |
 |---|---|---|---|---|
-| E1B | 待填 | 待填 | 待填 | |
-| E2C | 待填 | 待填 | 待填 | PV segmented 0.9401/0.9358 可作 foreground 参照 |
-| e5a | 待填 | 待填 | 待填 | |
+| E1B | 0.9957 / 0.9953 | 0.9081 / 0.8997 | 0.3920 / 0.2977 | |
+| E2C | 待填 | 待填 | 待填 | PV segmented 0.9401/0.9358 可作 foreground 参照（A 待复核） |
+| e5a | 0.9943 / 0.9943 | 0.9879 / 0.9871 | 0.5025 / 0.4136 | |
 
-- 三态输入约定待 B 明确：三态图输出目录、命名规则、CSV（`path,class_name,group_id`）；
-  D 负责按 `condition` 汇总 `predictions.csv`（Acc / Macro-F1 / 逐类 / 混淆矩阵）。
-- 现阶段无 mask 可做的部分：PV color vs PV segmented 对比已有（见 3.1）；
-  foreground / background 及 leaf_test / 孟加拉三态待 B 产物到位后补。
+- 三态 CSV 约定（B 的 `scripts/build_tri_state.py`，PR #35 已合入 main）：产物在
+  `data/work/tri_state/{normal,foreground,background}/<split>/<class>/...`，清单
+  `data/work/tri_state/{condition}_{split}.csv`（列 `path,class_name,group_id`，
+  三份各 1403 行、按 `group_id` 一一对应），`manifest.csv` 含 `group_id` 与 mask/out_path；
+  脚本自带缺图/缺 mask 的完整性校验。C 已在 Issue #27 给出复现命令。
+- **三态解释的 caveat（A 审核指出，必须保留）**：不能写成"三个方向都一致"。
+  foreground Acc/F1 0.9081/0.8997 → 0.9879/0.9871（+7.98 点 Acc）是降低背景依赖的正向证据；
+  但 background Acc/F1 从 0.3920/0.2977 升至 0.5025/0.4136，**不能解释为"背景依赖减弱"**——
+  背景单独输入更能预测真实标签，可能意味着背景仍含更多类别线索。该项需补预测类别分布、
+  置信度/熵及 normal→background 翻转统计后再下结论（D 可协助，依赖 e5a 权重与三态产物）。
+- 现阶段：C 已报告表 5-1 / 表 5-2 数字；A 标注为"候选达标"，尚未独立复跑验收。
+  PV segmented 与 foreground 的提升方向一致，但 background 项不能作为"背景依赖减弱"的证据。
+
+### 5.3 e5a 局限（C 在 Issue #27 声明，写报告时保留）
+
+- 名义 p=0.5，但 train 有 588/6544（8.99%）fallback 样本不参与替换，**实际替换率约 45.5%**；
+  fallback 集中于 Late blight（26.9%），是 u2net 对大面积枯死组织的固有局限。
+- 三态图只跑了 test 集，val 未跑。
+- 孟加拉外部集无可用标签，只作定性，不进指标。
+- PlantDoc 标签 10–15% 抽查存疑，绝对值不做真值解读，只做相对比较。
 
 ### 5.1 E5 实施核验备注（2026-12-16，D）
 
@@ -161,10 +190,29 @@
   `--no-append`）完整通过（exit 0，`runs/_smoke_e5a/`，已清理），
   确认 C 解压 mask + 放 qc 后可直接开训。
 
+### 5.2 评测口径同步（2026-12-17，A 在 Issue #27 回复后）
+
+- **唯一评测入口**：外部评测统一走 `src/eval.py --split-csv ... --no-append`（导出 `eval.json` + 逐图
+  `predictions.csv`，记录 ckpt 与 CSV 的 SHA-256）；`scripts/eval_external.py` 已废弃删除。
+- **E1B 三套基线已由 A 用统一入口复核**：PV color `0.995723 / 0.995317`、PV segmented `0.682823 / 0.655573`、
+  PlantDoc `0.288744 / 0.199721`；表 5-1 E1B segmented 已改为 `0.6828 / 0.6556`（与 D 本地 `0.6835 / 0.6571`
+  差约 0.15 点/约 1 张图；`results.csv` 历史 e4a 行不动，后续对比统一用 `0.6556`）。
+- **队友进展（2026-12-18）**：B 的 `scripts/build_tri_state.py`（含三态 CSV、`group_id` 与完整性校验，
+  PR #35）和 C 的 e5a 结果 + 随机性修复（PR #36）均已合入 main（`f4b7f2d`）。A 审核的三项必须修正：
+  ① 三态 split × condition CSV 与数量校验 → PR #35 已补；② `num_workers=0` 主进程 `random.seed`
+  → PR #36 已补；③ 三态解释 caveat 与补充诊断（见 5.1 节 caveat）→ 待办。
+- **D 侧共享（2026-12-18）**：E2C `best.pth` 已上传 Release
+  [`v1.0-e2c`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-e2c)（资产
+  `e2c_resnet18_ft_r100_s42_best.pth`，SHA-256 `a6a0c248…`，GitHub 返回 digest 与本地一致），
+  A 可直接下载复核表 5-1 的 E2C 三个数值。
+- **仍待队友（A 的验收阻塞项）**：
+  - C：把 e5a `best.pth` 传到 Release（SHA-256 `1b4ce150…`；当前 Release 已有 `v1.0-e1b`、`v1.0-e2c`，尚无 e5a）；
+  - B/C：共享三态输入产物（test 三态图片、manifest、三份评测 CSV，各 1403 行、按 `group_id` 对应）。
+
 ## 6. 可引用文件
 
 - `data/splits/external_plantdoc.csv`（613 行）
 - `data/external/README.md`（数据来源、查重、口径、外部基线小节）
-- `scripts/eval_external.py`、`src/eval.py --split-csv`
+- `src/eval.py --split-csv`、`--condition`
 - `outputs/external/eval/summary.csv`、`outputs/external/eval/leaf_test_diag.md`
 - `runs/*_eval_external_plantdoc_clean/eval.json`、`runs/*_eval_segmented_clean/eval.json`

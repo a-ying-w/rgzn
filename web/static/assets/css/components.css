@@ -558,6 +558,10 @@ table.data-table {
 
 /* ---------------------------------------------------------------- 结果面板 */
 
+.result-empty[hidden] {
+  display: none;
+}
+
 .result-empty {
   display: flex;
   flex-direction: column;
