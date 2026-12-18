@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from pathlib import Path
 
 import numpy as np
@@ -94,6 +95,8 @@ def stratified_subsample(df: pd.DataFrame, ratio: float, seed: int = 42) -> pd.D
 def _worker_init(worker_id: int) -> None:
     seed = torch.initial_seed() % 2**32
     np.random.seed(seed + worker_id)
+    # 背景替换用的是 random 模块，不播种会导致每个 epoch 的替换选择不可复现
+    random.seed(seed + worker_id)
 
 
 def build_datasets(cfg: dict, corruption: str | None = None, severity: int = 0) -> dict:

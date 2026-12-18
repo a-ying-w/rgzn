@@ -157,3 +157,5 @@ e3,resnet18,True,basic,42,1.0,test,rotation,2,0.9886,0.9879,11.18,eval from e1d_
 e3,resnet18,True,basic,42,1.0,test,rotation,3,0.9843,0.9843,11.18,eval from e1d_runs variant=color
 e3,resnet18,True,basic,42,1.0,test,rotation,4,0.9587,0.9595,11.18,eval from e1d_runs variant=color
 e3,resnet18,True,basic,42,1.0,test,rotation,5,0.9594,0.9606,11.18,eval from e1d_runs variant=color
+e5a,resnet18,True,basic,42,1.0,val,clean,0,0.9943,0.9934,11.18,freeze=False cw=none
+e5a,resnet18,True,basic,42,1.0,test,clean,0,0.9943,0.9943,11.18,freeze=False cw=none
