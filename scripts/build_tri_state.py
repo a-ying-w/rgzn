@@ -9,7 +9,9 @@
     data/work/tri_state/foreground/<split>/<class>/<stem>__foreground.png
     data/work/tri_state/background/<split>/<class>/<stem>__background.png
     data/work/tri_state/manifest.csv
-        列：split,path,class,condition,out_path,mask_path,fg_ratio
+        列：split,path,class,group_id,condition,out_path,mask_path,fg_ratio
+    data/work/tri_state/<condition>_<split>.csv
+        供 src.eval 直接读取，列：path,class_name,group_id
 
 三态定义（与 docs/report-external-baseline-draft.md 表 5-2 对应）：
     normal      原图
@@ -38,6 +40,7 @@ MASKS = ROOT / "data" / "work" / "masks"
 QC = ROOT / "data" / "work" / "mask_qc.csv"
 OUT = ROOT / "data" / "work" / "tri_state"
 NEUTRAL = (128, 128, 128)
+CONDITIONS = ("normal", "foreground", "background")
 
 
 def resolve(p: str) -> Path:
@@ -60,7 +63,7 @@ def load_mask(path: Path, size: tuple[int, int]) -> np.ndarray:
     m = Image.open(path).convert("L")
     if m.size != size:
         m = m.resize(size, Image.NEAREST)
-    return (np.asarray(m) > 127)
+    return np.asarray(m) > 127
 
 
 def make_foreground(img: Image.Image, leaf: np.ndarray) -> Image.Image:
@@ -79,7 +82,7 @@ def make_background(img: Image.Image, leaf: np.ndarray) -> Image.Image:
         return Image.new("RGB", img.size, NEUTRAL)
 
     # 最近邻取背景色填洞，再用与洞尺寸相称的大半径模糊抹平块状痕迹
-    _, (iy, ix) = ndimage.distance_transform_edt(~(~leaf), return_indices=True)
+    _, (iy, ix) = ndimage.distance_transform_edt(leaf, return_indices=True)
     filled = arr.copy()
     filled[leaf] = arr[iy[leaf], ix[leaf]]
     sigma = max(8.0, 0.05 * max(h, w))
@@ -104,21 +107,30 @@ def main() -> None:
         if args.sample_per_class > 0:
             picked, cnt = [], {}
             for r in recs:
-                cls = r["path"].replace("\\", "/").split("/")[0]
+                cls = r["class_name"]
                 if cnt.get(cls, 0) < args.sample_per_class:
                     picked.append(r)
                     cnt[cls] = cnt.get(cls, 0) + 1
             recs = picked
+
+        split_rows = []
+        eval_rows = {cond: [] for cond in CONDITIONS}
+        skipped = []
         for i, rec in enumerate(recs, 1):
             rel = rec["path"]
-            cls = rel.replace("\\", "/").split("/")[0]
+            cls = rec["class_name"]
             stem = Path(rel).stem
             src = resolve(rel)
-            if not src.exists():
-                continue
             mask_path = MASKS / split / mask_name(rel)
+            missing = []
+            if not src.exists():
+                missing.append(f"原图 {src}")
             if not mask_path.exists():
+                missing.append(f"mask {mask_path}")
+            if missing:
+                skipped.append(f"{rel}（{'、'.join(missing)}）")
                 continue
+
             img = Image.open(src).convert("RGB")
             leaf = load_mask(mask_path, img.size)
             fg_ratio = float(leaf.mean())
@@ -132,11 +144,41 @@ def main() -> None:
                 dst = dst_dir / f"{stem}__{cond}.png"
                 if not dst.exists():
                     maker(img).save(dst)
-                rows.append(dict(split=split, path=rel, **{"class": cls}, condition=cond,
-                                 out_path=str(dst.relative_to(ROOT)), mask_path=str(mask_path.relative_to(ROOT)),
-                                 fg_ratio=f"{fg_ratio:.4f}"))
+                split_rows.append(
+                    dict(
+                        split=split,
+                        path=rel,
+                        **{"class": cls},
+                        group_id=rec["group_id"],
+                        condition=cond,
+                        out_path=str(dst.relative_to(ROOT)),
+                        mask_path=str(mask_path.relative_to(ROOT)),
+                        fg_ratio=f"{fg_ratio:.4f}",
+                    )
+                )
+                eval_rows[cond].append(
+                    {
+                        "path": dst.relative_to(OUT / cond).as_posix(),
+                        "class_name": cls,
+                        "group_id": rec["group_id"],
+                    }
+                )
             if i % 200 == 0:
                 print(f"[{split}] {i}/{len(recs)}", flush=True)
+
+        print(f"[{split}] input={len(recs)} success={len(recs) - len(skipped)} skipped={len(skipped)}")
+        if skipped:
+            examples = "；".join(skipped[:5])
+            raise RuntimeError(
+                f"[{split}] 三态生成不完整：{len(skipped)} 个样本缺原图或 mask。"
+                f"示例：{examples}"
+            )
+
+        rows.extend(split_rows)
+        for cond in CONDITIONS:
+            pd.DataFrame(eval_rows[cond], columns=["path", "class_name", "group_id"]).to_csv(
+                OUT / f"{cond}_{split}.csv", index=False
+            )
 
     OUT.mkdir(parents=True, exist_ok=True)
     mf = OUT / "manifest.csv"
