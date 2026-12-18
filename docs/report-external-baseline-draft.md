@@ -109,33 +109,57 @@
    0.9929 / 0.9913 来自另一份训练产物（B 机器），不是同一权重，报告中不混用。
    E2C 权重仅在 D 本机，A 尚未独立复核三套数字（待共享权重或上传 Release）。
 3. 外部定量只有 PlantDoc 一个集合；孟加拉集仅定性、不计指标；leaf_test 32 张只作定性。
-4. 改进结果（C 组 e5a / 三态诊断）待 C、B 产出后由 A/D 按同一流程补齐。
+4. 改进结果（C 组 e5a / 三态诊断）已有 C 报告值（见第 5 节表 5-1 / 表 5-2，候选达标），
+   但尚未经 A 用统一入口独立复跑验收；e5a 权重与三态输入产物待共享。
 
-## 5. 待补：C 组（e5a）与三态诊断（模板）
+## 5. C 组（e5a）与三态诊断（已回填 C 报告值，待 A 独立复跑验收）
 
 **成功口径（v2.3）**：C 组 e5a 相对 E1B：PlantDoc Macro-F1 提升 ≥ +5 点（约 ≥ 0.25），
 且 PV color 干净集跌幅 ≤ 1 点。补充判定（A 确认）：提升 ≥ 3 但未达 5 点、且三态诊断方向一致 →
 "方向有效（未达 5 点目标）"；不混写为"成功达标"，也不据此判失败。
 
-表 5-1 e5a 三套定量（待 C 权重出来后用统一入口填写）
+**结果来源（C 在 Issue #27 报告，2026-12-18）**：e5a 权重 `runs/e5a_resnet18_ft_r100_s42/best.pth`
+（best_epoch=13，SHA-256 `1b4ce150069ea3846beb141b9076f5a4b702b00b2040035c09f5100e71f35ab4`）；
+配方为 E1B + 背景替换 p=0.5；基线统一用官方 Release `v1.0-e1b` 权重
+（`2600fb1c44dd…`，PlantDoc Macro-F1 0.1997）。**切勿混用早期"本地重训 E1B 作基线"的数字**
+（那组 PlantDoc 提升为 +4.29 点，不达 5 点）。
+
+表 5-1 e5a 三套定量（C 报告；A 已核对算术口径一致，待独立复跑验收）
 
 | 模型 | PV color Acc / F1 | PV segmented Acc / F1 | PlantDoc Acc / F1 | PlantDoc 提升（点） | PV color 跌幅（点） | 判定 |
 |---|---|---|---|---|---|---|
 | E1B（基线） | 0.9957 / 0.9953 | 0.6828 / 0.6556 | 0.2887 / 0.1997 | — | — | — |
 | E2C（对照） | 0.9943 / 0.9928 | 0.9401 / 0.9358 | 0.3018 / 0.2099 | +1.02 | −0.25（F1） | 未达标 |
-| e5a（C 组） | 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
+| e5a（C 组） | 0.9943 / 0.9943 | 0.9337 / 0.9294 | 0.3573 / 0.2608 | +6.11 | −0.10（F1） | **成功达标（候选，待 A 独立复跑验收）** |
 
-表 5-2 三态诊断（待 B 的三态图与 CSV 约定；A 统一入口 `--condition normal|foreground|background`）
+表 5-2 三态诊断（test，1403 × 3；C 报告，待 A 独立复跑验收）
 
 | 模型 | normal Acc / F1 | foreground Acc / F1 | background Acc / F1 | 说明 |
 |---|---|---|---|---|
-| E1B | 待填 | 待填 | 待填 | |
+| E1B | 0.9957 / 0.9953 | 0.9081 / 0.8997 | 0.3920 / 0.2977 | |
 | E2C | 待填 | 待填 | 待填 | PV segmented 0.9401/0.9358 可作 foreground 参照（A 待复核） |
-| e5a | 待填 | 待填 | 待填 | |
+| e5a | 0.9943 / 0.9943 | 0.9879 / 0.9871 | 0.5025 / 0.4136 | |
 
-- 三态输入约定待 B 明确：三态图输出目录、命名规则、CSV（`path,class_name,group_id`）；
-  D 负责按 `condition` 汇总 `predictions.csv`（Acc / Macro-F1 / 逐类 / 混淆矩阵）。
-- 现阶段：PV color vs PV segmented 对比已有（见 3.1）；mask 已交付，但 foreground / background 三态图及 CSV 约定待 B 明确后再跑。
+- 三态 CSV 约定（B 的 `scripts/build_tri_state.py`，PR #35 已合入 main）：产物在
+  `data/work/tri_state/{normal,foreground,background}/<split>/<class>/...`，清单
+  `data/work/tri_state/{condition}_{split}.csv`（列 `path,class_name,group_id`，
+  三份各 1403 行、按 `group_id` 一一对应），`manifest.csv` 含 `group_id` 与 mask/out_path；
+  脚本自带缺图/缺 mask 的完整性校验。C 已在 Issue #27 给出复现命令。
+- **三态解释的 caveat（A 审核指出，必须保留）**：不能写成"三个方向都一致"。
+  foreground Acc/F1 0.9081/0.8997 → 0.9879/0.9871（+7.98 点 Acc）是降低背景依赖的正向证据；
+  但 background Acc/F1 从 0.3920/0.2977 升至 0.5025/0.4136，**不能解释为"背景依赖减弱"**——
+  背景单独输入更能预测真实标签，可能意味着背景仍含更多类别线索。该项需补预测类别分布、
+  置信度/熵及 normal→background 翻转统计后再下结论（D 可协助，依赖 e5a 权重与三态产物）。
+- 现阶段：C 已报告表 5-1 / 表 5-2 数字；A 标注为"候选达标"，尚未独立复跑验收。
+  PV segmented 与 foreground 的提升方向一致，但 background 项不能作为"背景依赖减弱"的证据。
+
+### 5.3 e5a 局限（C 在 Issue #27 声明，写报告时保留）
+
+- 名义 p=0.5，但 train 有 588/6544（8.99%）fallback 样本不参与替换，**实际替换率约 45.5%**；
+  fallback 集中于 Late blight（26.9%），是 u2net 对大面积枯死组织的固有局限。
+- 三态图只跑了 test 集，val 未跑。
+- 孟加拉外部集无可用标签，只作定性，不进指标。
+- PlantDoc 标签 10–15% 抽查存疑，绝对值不做真值解读，只做相对比较。
 
 ### 5.1 E5 实施核验备注（2026-12-16，D）
 
@@ -170,8 +194,15 @@
 - **E1B 三套基线已由 A 用统一入口复核**：PV color `0.995723 / 0.995317`、PV segmented `0.682823 / 0.655573`、
   PlantDoc `0.288744 / 0.199721`；表 5-1 E1B segmented 已改为 `0.6828 / 0.6556`（与 D 本地 `0.6835 / 0.6571`
   差约 0.15 点/约 1 张图；`results.csv` 历史 e4a 行不动，后续对比统一用 `0.6556`）。
-- **仍待队友**：C 的 e5a 权重（表 5-1 e5a 行；权重到位后 `scripts/eval_bg_exp.py` 一条命令出表与判定）；
-  E2C 权重共享给 A 复核；B 的三态图与输出目录/命名/CSV 约定（表 5-2）。
+- **队友进展（2026-12-18）**：B 的 `scripts/build_tri_state.py`（含三态 CSV、`group_id` 与完整性校验，
+  PR #35）和 C 的 e5a 结果 + 随机性修复（PR #36）均已合入 main（`f4b7f2d`）。A 审核的三项必须修正：
+  ① 三态 split × condition CSV 与数量校验 → PR #35 已补；② `num_workers=0` 主进程 `random.seed`
+  → PR #36 已补；③ 三态解释 caveat 与补充诊断（见 5.1 节 caveat）→ 待办。
+- **仍待队友（A 的验收阻塞项）**：
+  - C：把 e5a `best.pth` 传到 Release（SHA-256 `1b4ce150…`；当前 Release 只有 `v1.0-e1b`）；
+  - B/C：共享三态输入产物（test 三态图片、manifest、三份评测 CSV，各 1403 行、按 `group_id` 对应）；
+  - D：把 E2C `best.pth` 共享到 Release 供 A 独立核验表 5-1 的 E2C 三个数值（本机
+    `runs/e2c_resnet18_ft_r100_s42/best.pth`，SHA-256 `a6a0c248f44a…`，待上传）。
 
 ## 6. 可引用文件
 
