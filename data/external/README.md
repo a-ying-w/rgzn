@@ -146,7 +146,8 @@ PlantDoc 613 张上的 clean 外部基线（PV test 为同一 ckpt 在 PlantVill
 
 注：`results.csv` 里由 B 机器训练记录的 e2c 行为 0.9929 / 0.9913，与本地 ckpt
 `runs/e2c_resnet18_ft_r100_s42/best.pth` 的复测值 0.9943 / 0.9928 不一致（两份训练产物）；
-外部基线用的是本地 ckpt，PV 对照以同权重复测值为准。e1b 权重与 Release `v1.0-e1b`
+外部基线用的是本地 ckpt，PV 对照以同权重复测值为准。e2c 权重已上传 Release `v1.0-e2c`
+（资产 `e2c_resnet18_ft_r100_s42_best.pth`，SHA-256 相同）供 A 独立复核。e1b 权重与 Release `v1.0-e1b`
 一致（SHA-256 相同），A 用统一入口复测 PV color 为 0.995723 / 0.995317，与上表一致；
 PV segmented 统一口径采用 A 的复测值 0.682823 / 0.655573（D 本地同命令为 0.683535 / 0.657136，
 历史 `results.csv` e4a 行 0.6571 为旧权重/非确定性评测，后续对比统一用 0.6556）。

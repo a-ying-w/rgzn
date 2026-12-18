@@ -18,7 +18,9 @@
 
 - 权重：
   - E1B `runs/e1b_resnet18_ft_r100_s42/best.pth`（SHA-256 `2600fb1c44dd…`，与 Release `v1.0-e1b` 一致，epoch 13）
-  - E2C `runs/e2c_resnet18_ft_r100_s42/best.pth`（SHA-256 `a6a0c248f44a…`，本地 ckpt，epoch 8）
+  - E2C `runs/e2c_resnet18_ft_r100_s42/best.pth`（SHA-256 `a6a0c248f44a…`，epoch 8；已上传 Release
+    [`v1.0-e2c`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-e2c) 资产 `e2c_resnet18_ft_r100_s42_best.pth`，
+    GitHub 返回 digest 与本地 SHA-256 一致）
 - 变换：ImageNet 归一化，Resize 256 → CenterCrop 224；CPU 推理。
 - 三套定量（A 统一口径）：PV color（`data/splits/test.csv` + `color/`）、
   PV segmented（同 CSV + `--set data.variant=segmented`，`segmented/`）、
@@ -55,7 +57,8 @@
   D 本地同命令复测为 `0.683535 / 0.657136`（与历史 e4a 行 0.6571 一致），差约 0.15 点（约 1 张图）。
   `results.csv` 按只追加原则不改、历史 e4a 行保留；后续 A/B/C 对比统一用 `0.6556`。
   E2C 的 PV color / segmented 为 D 本地 ckpt 复测值；`results.csv` 中 e2c 行的 0.9929 / 0.9913 来自另一份训练产物
-  （B 机器），不是同一权重，报告中不混用；E2C 权重只在 D 本机，A 尚未独立复核三套数字（待共享/上传 Release）。
+  （B 机器），不是同一权重，报告中不混用；E2C 权重已上传 Release `v1.0-e2c`
+  （SHA-256 `a6a0c248…`），A 尚未独立复核三套数字。
 
 ### 3.2 逐类 F1（PlantDoc 613）
 
@@ -107,7 +110,7 @@
    绝对值不能当无噪声真值；本表只用于模型间相对比较与 C 组前后对比。
 2. E2C 的 PV test 用本地 ckpt 复测为 0.9943 / 0.9928；`results.csv` 中 e2c 行的
    0.9929 / 0.9913 来自另一份训练产物（B 机器），不是同一权重，报告中不混用。
-   E2C 权重仅在 D 本机，A 尚未独立复核三套数字（待共享权重或上传 Release）。
+   E2C 权重已上传 Release `v1.0-e2c`（SHA-256 `a6a0c248…`），A 尚未独立复核三套数字。
 3. 外部定量只有 PlantDoc 一个集合；孟加拉集仅定性、不计指标；leaf_test 32 张只作定性。
 4. 改进结果（C 组 e5a / 三态诊断）已有 C 报告值（见第 5 节表 5-1 / 表 5-2，候选达标），
    但尚未经 A 用统一入口独立复跑验收；e5a 权重与三态输入产物待共享。
@@ -198,11 +201,13 @@
   PR #35）和 C 的 e5a 结果 + 随机性修复（PR #36）均已合入 main（`f4b7f2d`）。A 审核的三项必须修正：
   ① 三态 split × condition CSV 与数量校验 → PR #35 已补；② `num_workers=0` 主进程 `random.seed`
   → PR #36 已补；③ 三态解释 caveat 与补充诊断（见 5.1 节 caveat）→ 待办。
+- **D 侧共享（2026-12-18）**：E2C `best.pth` 已上传 Release
+  [`v1.0-e2c`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-e2c)（资产
+  `e2c_resnet18_ft_r100_s42_best.pth`，SHA-256 `a6a0c248…`，GitHub 返回 digest 与本地一致），
+  A 可直接下载复核表 5-1 的 E2C 三个数值。
 - **仍待队友（A 的验收阻塞项）**：
-  - C：把 e5a `best.pth` 传到 Release（SHA-256 `1b4ce150…`；当前 Release 只有 `v1.0-e1b`）；
-  - B/C：共享三态输入产物（test 三态图片、manifest、三份评测 CSV，各 1403 行、按 `group_id` 对应）；
-  - D：把 E2C `best.pth` 共享到 Release 供 A 独立核验表 5-1 的 E2C 三个数值（本机
-    `runs/e2c_resnet18_ft_r100_s42/best.pth`，SHA-256 `a6a0c248f44a…`，待上传）。
+  - C：把 e5a `best.pth` 传到 Release（SHA-256 `1b4ce150…`；当前 Release 已有 `v1.0-e1b`、`v1.0-e2c`，尚无 e5a）；
+  - B/C：共享三态输入产物（test 三态图片、manifest、三份评测 CSV，各 1403 行、按 `group_id` 对应）。
 
 ## 6. 可引用文件
 
