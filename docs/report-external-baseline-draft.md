@@ -38,12 +38,12 @@
 | 模型 | PV color Acc / Macro-F1 | PV segmented Acc / Macro-F1 | PlantDoc Acc / Macro-F1 |
 |---|---|---|---|
 | E1B（basic 增强） | 0.9957 / 0.9953 | 0.6828 / 0.6556 | 0.2887 / 0.1997 |
-| E2C（strong 增强） | 0.9943 / 0.9928 | **0.9401 / 0.9358** | 0.3018 / 0.2099 |
+| E2C（strong 增强） | 0.9943 / 0.9928 | **0.9408 / 0.9364** | 0.3018 / 0.2099 |
 
 - E1B 从 PV color 到 PlantDoc：Acc 下降 70.70 点、Macro-F1 下降 79.56 点；
   E2C：Acc 下降 69.25 点、Macro-F1 下降 78.29 点。**跨域断崖约 −79 点。**
 - **PV color → PV segmented 跌幅**：E1B Acc −31.29 点 / Macro-F1 −33.97 点（统一口径，与答辩口径 −33.8 同量级）；
-  E2C 仅 Acc −5.42 点 / Macro-F1 −5.70 点——
+  E2C 仅 Acc −5.35 点 / Macro-F1 −5.64 点——
   强增强（RandAugment + RandomErasing）大幅缓解了"合成去背景图"上的退化
   （E2C segmented 逐类 recall 最低 Leaf_Mold 0.867；E1B segmented 上 healthy 0.238 / Leaf_Mold 0.266）。
 - **但 E2C 相对 E1B 在真实场景 PlantDoc 上仅 +1.02 点 Macro-F1（+1.31 点 Acc）**：
@@ -56,9 +56,10 @@
 - 注：E1B PV segmented 统一口径采用 A 的复测值 `0.682823 / 0.655573`（Release 验收权重 + 确定性评测）；
   D 本地同命令复测为 `0.683535 / 0.657136`（与历史 e4a 行 0.6571 一致），差约 0.15 点（约 1 张图）。
   `results.csv` 按只追加原则不改、历史 e4a 行保留；后续 A/B/C 对比统一用 `0.6556`。
-  E2C 的 PV color / segmented 为 D 本地 ckpt 复测值；`results.csv` 中 e2c 行的 0.9929 / 0.9913 来自另一份训练产物
-  （B 机器），不是同一权重，报告中不混用；E2C 权重已上传 Release `v1.0-e2c`
-  （SHA-256 `a6a0c248…`），A 尚未独立复核三套数字。
+  E2C 权重已上传 Release `v1.0-e2c`（SHA-256 `a6a0c248…`），A 已独立复跑：
+  PV color `0.9943 / 0.9928`、PlantDoc `0.3018 / 0.2099` 与 D 一致；PV segmented 统一采用 A 值
+  `0.940841 / 0.936416`（D 本地同权重为 `0.940128 / 0.935788`，差约 0.07 点/约 1 张图）。
+  `results.csv` 中 e2c 行的 0.9929 / 0.9913 来自另一份训练产物（B 机器），不是同一权重，报告中不混用。
 
 ### 3.2 逐类 F1（PlantDoc 613）
 
@@ -110,7 +111,8 @@
    绝对值不能当无噪声真值；本表只用于模型间相对比较与 C 组前后对比。
 2. E2C 的 PV test 用本地 ckpt 复测为 0.9943 / 0.9928；`results.csv` 中 e2c 行的
    0.9929 / 0.9913 来自另一份训练产物（B 机器），不是同一权重，报告中不混用。
-   E2C 权重已上传 Release `v1.0-e2c`（SHA-256 `a6a0c248…`），A 尚未独立复核三套数字。
+   E2C 权重已上传 Release `v1.0-e2c`（SHA-256 `a6a0c248…`），A 已完成独立复跑
+   （PV color / PlantDoc 与 D 一致；PV segmented 统一采用 A 值 `0.9408 / 0.9364`）。
 3. 外部定量只有 PlantDoc 一个集合；孟加拉集仅定性、不计指标；leaf_test 32 张只作定性。
 4. 改进结果（C 组 e5a / 三态诊断）已有 C 报告值（见第 5 节表 5-1 / 表 5-2，候选达标），
    但尚未经 A 用统一入口独立复跑验收；e5a 权重与三态输入产物待共享。
@@ -132,7 +134,7 @@
 | 模型 | PV color Acc / F1 | PV segmented Acc / F1 | PlantDoc Acc / F1 | PlantDoc 提升（点） | PV color 跌幅（点） | 判定 |
 |---|---|---|---|---|---|---|
 | E1B（基线） | 0.9957 / 0.9953 | 0.6828 / 0.6556 | 0.2887 / 0.1997 | — | — | — |
-| E2C（对照） | 0.9943 / 0.9928 | 0.9401 / 0.9358 | 0.3018 / 0.2099 | +1.02 | −0.25（F1） | 未达标 |
+| E2C（对照） | 0.9943 / 0.9928 | 0.9408 / 0.9364 | 0.3018 / 0.2099 | +1.02 | −0.25（F1） | 未达标 |
 | e5a（C 组） | 0.9943 / 0.9943 | 0.9337 / 0.9294 | 0.3573 / 0.2608 | +6.11 | −0.10（F1） | **成功达标（候选，待 A 独立复跑验收）** |
 
 表 5-2 三态诊断（test，1403 × 3；C 报告，待 A 独立复跑验收）
@@ -140,7 +142,7 @@
 | 模型 | normal Acc / F1 | foreground Acc / F1 | background Acc / F1 | 说明 |
 |---|---|---|---|---|
 | E1B | 0.9957 / 0.9953 | 0.9081 / 0.8997 | 0.3920 / 0.2977 | |
-| E2C | 待填 | 待填 | 待填 | PV segmented 0.9401/0.9358 可作 foreground 参照（A 待复核） |
+| E2C | 待填 | 待填 | 待填 | PV segmented 0.9408/0.9364 可作 foreground 参照（A 已复核） |
 | e5a | 0.9943 / 0.9943 | 0.9879 / 0.9871 | 0.5025 / 0.4136 | |
 
 - 三态 CSV 约定（B 的 `scripts/build_tri_state.py`，PR #35 已合入 main）：产物在
@@ -198,13 +200,17 @@
   PlantDoc `0.288744 / 0.199721`；表 5-1 E1B segmented 已改为 `0.6828 / 0.6556`（与 D 本地 `0.6835 / 0.6571`
   差约 0.15 点/约 1 张图；`results.csv` 历史 e4a 行不动，后续对比统一用 `0.6556`）。
 - **队友进展（2026-12-18）**：B 的 `scripts/build_tri_state.py`（含三态 CSV、`group_id` 与完整性校验，
-  PR #35）和 C 的 e5a 结果 + 随机性修复（PR #36）均已合入 main（`f4b7f2d`）。A 审核的三项必须修正：
+  PR #35）、C 的 e5a 结果 + 随机性修复（PR #36）与 D 的五/六章及口径收尾（PR #37，merge `e699911`）
+  均已合入 main。A 审核的三项必须修正：
   ① 三态 split × condition CSV 与数量校验 → PR #35 已补；② `num_workers=0` 主进程 `random.seed`
   → PR #36 已补；③ 三态解释 caveat 与补充诊断（见 5.1 节 caveat）→ 待办。
+- **A 已独立复核 E2C（2026-12-18）**：Release `v1.0-e2c` 权重下载校验 SHA-256 与 digest 一致；
+  PV color `0.994298 / 0.992807`、PlantDoc `0.301794 / 0.209923` 与 D 一致；PV segmented 统一采用
+  A 复测值 `0.940841 / 0.936416`（D 本地 `0.940128 / 0.935788`，差约 1 张图），E2C 的
+  PV color → PV segmented 跌幅改为 Acc −5.35 点 / Macro-F1 −5.64 点；判定仍为“未达标”。
 - **D 侧共享（2026-12-18）**：E2C `best.pth` 已上传 Release
   [`v1.0-e2c`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-e2c)（资产
-  `e2c_resnet18_ft_r100_s42_best.pth`，SHA-256 `a6a0c248…`，GitHub 返回 digest 与本地一致），
-  A 可直接下载复核表 5-1 的 E2C 三个数值。
+  `e2c_resnet18_ft_r100_s42_best.pth`，SHA-256 `a6a0c248…`，GitHub 返回 digest 与本地一致）。
 - **仍待队友（A 的验收阻塞项）**：
   - C：把 e5a `best.pth` 传到 Release（SHA-256 `1b4ce150…`；当前 Release 已有 `v1.0-e1b`、`v1.0-e2c`，尚无 e5a）；
   - B/C：共享三态输入产物（test 三态图片、manifest、三份评测 CSV，各 1403 行、按 `group_id` 对应）。
