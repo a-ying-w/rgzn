@@ -203,7 +203,7 @@
   PR #35）、C 的 e5a 结果 + 随机性修复（PR #36）与 D 的五/六章及口径收尾（PR #37，merge `e699911`）
   均已合入 main。A 审核的三项必须修正：
   ① 三态 split × condition CSV 与数量校验 → PR #35 已补；② `num_workers=0` 主进程 `random.seed`
-  → PR #36 已补；③ 三态解释 caveat 与补充诊断（见 5.1 节 caveat）→ 待办。
+  → PR #36 已补；③ 三态解释 caveat 与补充诊断（见 5.1 节 caveat）→ D 已补，见 5.4 节。
 - **A 已独立复核 E2C（2026-12-18）**：Release `v1.0-e2c` 权重下载校验 SHA-256 与 digest 一致；
   PV color `0.994298 / 0.992807`、PlantDoc `0.301794 / 0.209923` 与 D 一致；PV segmented 统一采用
   A 复测值 `0.940841 / 0.936416`（D 本地 `0.940128 / 0.935788`，差约 1 张图），E2C 的
@@ -211,14 +211,76 @@
 - **D 侧共享（2026-12-18）**：E2C `best.pth` 已上传 Release
   [`v1.0-e2c`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-e2c)（资产
   `e2c_resnet18_ft_r100_s42_best.pth`，SHA-256 `a6a0c248…`，GitHub 返回 digest 与本地一致）。
-- **仍待队友（A 的验收阻塞项）**：
-  - C：把 e5a `best.pth` 传到 Release（SHA-256 `1b4ce150…`；当前 Release 已有 `v1.0-e1b`、`v1.0-e2c`，尚无 e5a）；
-  - B/C：共享三态输入产物（test 三态图片、manifest、三份评测 CSV，各 1403 行、按 `group_id` 对应）。
+- **C 已共享两项验收输入（2026-12-19）**：Release
+  [`v1.0-e5a`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-e5a)（`e5a_resnet18_ft_r100_s42_best.pth`，
+  SHA-256 `1b4ce150…`）与 [`v1.0-tristate`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-tristate)
+  （`tristate_test.zip`，SHA-256 `fc3ad9ad…`，含 test 三态图 4209 张、`manifest.csv` 与三份 CSV）；
+  D 已下载校验（SHA-256 与 Release digest 一致），用统一入口重跑三态并补 5.4 节诊断。
+- **仍待队友（A 的验收阻塞项）**：A 用 `v1.0-e5a` + `v1.0-tristate` 独立复跑 e5a 三套定量与
+  E1B/e5a 三态，给出最终验收结论（当前 e5a 仍为“C 报告候选达标，A 未独立验收”）。
+
+### 5.4 三态补充诊断（D，2026-12-19；对应 A 审核第 ③ 项）
+
+针对 A 指出的“不能只比较 Acc、不能写成背景依赖减弱”，D 用 C 共享的 `v1.0-e5a` 权重与
+`v1.0-tristate`（SHA-256 均已校验）在统一入口 `src.eval --no-append` 上重跑 E1B / e5a ×
+normal / foreground / background（test 1403×3），并用 `scripts/tri_state_diag.py` 统计预测类别分布、
+置信度/熵与 normal→background 翻转。D 本地指标与 C 参考值在 normal / foreground 逐位一致，
+background 差约 1 张图（E1B `0.3920 / 0.2976` vs C `0.3920 / 0.2977`；e5a `0.5032 / 0.4140`
+vs C `0.5025 / 0.4136`），对结论无影响；**A 独立复跑值仍为最终口径**。
+
+表 5-3 三态置信度 / 熵（置信度 = softmax 最大概率；熵 = 六类 softmax 香农熵，bit；归一化熵 = H / log2(6)）
+
+| 模型 | 状态 | Acc / Macro-F1 | 平均置信度 | 平均熵（bit） | 归一化熵 | 置信度 ≥0.9 | 答对 / 答错平均置信 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| E1B | normal | 0.9957 / 0.9953 | 0.9146 | 0.588 | 0.227 | 80.0% | 0.9159 / 0.6156 |
+| E1B | foreground | 0.9081 / 0.8997 | 0.7023 | 1.342 | 0.519 | 13.3% | 0.7258 / 0.4709 |
+| E1B | background | 0.3920 / 0.2976 | 0.4766 | 1.994 | 0.771 | 0.9% | 0.5297 / 0.4424 |
+| e5a | normal | 0.9943 / 0.9943 | 0.9100 | 0.606 | 0.234 | 77.8% | 0.9122 / 0.5290 |
+| e5a | foreground | 0.9879 / 0.9871 | 0.8878 | 0.705 | 0.273 | 58.9% | 0.8918 / 0.5606 |
+| e5a | background | 0.5032 / 0.4140 | 0.3505 | 2.300 | 0.890 | 0.0% | 0.3802 / 0.3205 |
+
+表 5-4 预测类别分布（数量 / 占比，N=1403；列名省略 `Tomato___` 前缀）
+
+| 模型 | 状态 | Bacterial_spot | Early_blight | Late_blight | Leaf_Mold | Septoria_leaf_spot | healthy |
+|---|---|---:|---:|---:|---:|---:|---:|
+| E1B | normal | 318 / 22.7% | 151 / 10.8% | 286 / 20.4% | 142 / 10.1% | 267 / 19.0% | 239 / 17.0% |
+| E1B | foreground | 321 / 22.9% | 166 / 11.8% | 388 / 27.7% | 100 / 7.1% | 254 / 18.1% | 174 / 12.4% |
+| E1B | background | 34 / 2.4% | 40 / 2.9% | 591 / 42.1% | 31 / 2.2% | 693 / 49.4% | 14 / 1.0% |
+| e5a | normal | 320 / 22.8% | 150 / 10.7% | 285 / 20.3% | 143 / 10.2% | 266 / 19.0% | 239 / 17.0% |
+| e5a | foreground | 319 / 22.7% | 148 / 10.5% | 289 / 20.6% | 140 / 10.0% | 268 / 19.1% | 239 / 17.0% |
+| e5a | background | 402 / 28.7% | 149 / 10.6% | 430 / 30.6% | 1 / 0.1% | 219 / 15.6% | 202 / 14.4% |
+
+表 5-5 normal→background 翻转统计（按图片 key 对齐，N=1403）
+
+| 模型 | 预测变化 | 变化率 | 都不变且都对 | 对→错 | 错→对 | 前后都错 | normal→foreground 变化 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E1B | 853 | 60.80% | 548 | 849 | 2 | 4 | 127（9.05%） |
+| e5a | 700 | 49.89% | 703 | 692 | 3 | 5 | 9（0.64%） |
+
+- 转移矩阵摘要：E1B 的 background 预测坍缩到 Septoria（693，49.4%）与 Late_blight（591，42.1%），
+  两者合计 91.5%，healthy 仅 14（1.0%）、Bacterial_spot 34（2.4%）；e5a background 分布更分散
+  （Bacterial_spot 402 / 28.7%、Late_blight 430 / 30.6%、healthy 202 / 14.4%、Septoria 219 / 15.6%、
+  Early_blight 149 / 10.6%），但 **Leaf_Mold 仅 1 张（0.1%）**，仍明显偏斜。完整转移矩阵与
+  逐类 recall 见 `outputs/external/eval/tri_state_diag.md`。
+- 解读（按 A 口径，**不能写成“背景依赖减弱”或“三态方向一致”**）：
+  1. **正向证据**：e5a foreground 从 `0.9081 / 0.8997` 升到 `0.9879 / 0.9871`，normal→foreground
+     仅 9 张翻转（E1B 127 张）；normal→background 翻转从 853（60.80%）降到 700（49.89%），
+     说明背景依赖确实被削弱。
+  2. **保留项**：e5a 在 background-only 上 Acc 仍从 0.3920 升至 0.5032（远高于随机 ≈0.167），
+     且预测分布仍偏向 Late_blight / Bacterial_spot，背景单独输入仍含类别线索。与此同时 e5a 在
+     background-only 上平均置信度更低（0.3505 vs E1B 0.4766）、熵更高（2.300 vs 1.994 bit，
+     归一化熵 0.890、置信度 ≥0.9 占 0.0%），说明它并非“更自信地依赖背景”，但不能据此声称
+     背景依赖消失。
+  3. 结论表述：foreground 提升与翻转减少支持“背景依赖被削弱”；background 项保留上述
+     分布 / 置信度 caveat，最终数字以 A 独立复跑为准。
+- 复现命令：`python scripts/tri_state_diag.py --model e1b=e1b_resnet18_ft_r100_s42 --model e5a=e5a_resnet18_ft_r100_s42`
+  （读取 `runs/<prefix>_eval_tristate_{normal,foreground,background}/predictions.csv`）。
 
 ## 6. 可引用文件
 
 - `data/splits/external_plantdoc.csv`（613 行）
 - `data/external/README.md`（数据来源、查重、口径、外部基线小节）
 - `src/eval.py --split-csv`、`--condition`
-- `outputs/external/eval/summary.csv`、`outputs/external/eval/leaf_test_diag.md`
+- `scripts/tri_state_diag.py`（三态分布 / 置信度 / 熵 / 翻转统计）
+- `outputs/external/eval/summary.csv`、`outputs/external/eval/leaf_test_diag.md`、`outputs/external/eval/tri_state_diag.md`
 - `runs/*_eval_external_plantdoc_clean/eval.json`、`runs/*_eval_segmented_clean/eval.json`
