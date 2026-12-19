@@ -114,10 +114,10 @@
    E2C 权重已上传 Release `v1.0-e2c`（SHA-256 `a6a0c248…`），A 已完成独立复跑
    （PV color / PlantDoc 与 D 一致；PV segmented 统一采用 A 值 `0.9408 / 0.9364`）。
 3. 外部定量只有 PlantDoc 一个集合；孟加拉集仅定性、不计指标；leaf_test 32 张只作定性。
-4. 改进结果（C 组 e5a / 三态诊断）已有 C 报告值（见第 5 节表 5-1 / 表 5-2，候选达标），
-   但尚未经 A 用统一入口独立复跑验收；e5a 权重与三态输入产物待共享。
+4. 改进结果（C 组 e5a / 三态诊断）已由 A 用 Release 权重与三态产物独立复跑（见 5.5 节），
+   三套定量与三态六个数字均与 C 报告值逐位一致，判定"成功达标"；缺陷见 5.3 节。
 
-## 5. C 组（e5a）与三态诊断（已回填 C 报告值，待 A 独立复跑验收）
+## 5. C 组（e5a）与三态诊断（A 已独立复跑验收）
 
 **成功口径（v2.3）**：C 组 e5a 相对 E1B：PlantDoc Macro-F1 提升 ≥ +5 点（约 ≥ 0.25），
 且 PV color 干净集跌幅 ≤ 1 点。补充判定（A 确认）：提升 ≥ 3 但未达 5 点、且三态诊断方向一致 →
@@ -129,15 +129,15 @@
 （`2600fb1c44dd…`，PlantDoc Macro-F1 0.1997）。**切勿混用早期"本地重训 E1B 作基线"的数字**
 （那组 PlantDoc 提升为 +4.29 点，不达 5 点）。
 
-表 5-1 e5a 三套定量（C 报告；A 已核对算术口径一致，待独立复跑验收）
+表 5-1 e5a 三套定量（C 报告，A 独立复跑逐位一致）
 
 | 模型 | PV color Acc / F1 | PV segmented Acc / F1 | PlantDoc Acc / F1 | PlantDoc 提升（点） | PV color 跌幅（点） | 判定 |
 |---|---|---|---|---|---|---|
 | E1B（基线） | 0.9957 / 0.9953 | 0.6828 / 0.6556 | 0.2887 / 0.1997 | — | — | — |
 | E2C（对照） | 0.9943 / 0.9928 | 0.9408 / 0.9364 | 0.3018 / 0.2099 | +1.02 | −0.25（F1） | 未达标 |
-| e5a（C 组） | 0.9943 / 0.9943 | 0.9337 / 0.9294 | 0.3573 / 0.2608 | +6.11 | −0.10（F1） | **成功达标（候选，待 A 独立复跑验收）** |
+| e5a（C 组） | 0.9943 / 0.9943 | 0.9337 / 0.9294 | 0.3573 / 0.2608 | +6.11 | −0.10（F1） | **成功达标（A 已独立复跑验收）** |
 
-表 5-2 三态诊断（test，1403 × 3；C 报告，待 A 独立复跑验收）
+表 5-2 三态诊断（test，1403 × 3；A 独立复跑，与 C 报告值逐位一致）
 
 | 模型 | normal Acc / F1 | foreground Acc / F1 | background Acc / F1 | 说明 |
 |---|---|---|---|---|
@@ -153,10 +153,10 @@
 - **三态解释的 caveat（A 审核指出，必须保留）**：不能写成"三个方向都一致"。
   foreground Acc/F1 0.9081/0.8997 → 0.9879/0.9871（+7.98 点 Acc）是降低背景依赖的正向证据；
   但 background Acc/F1 从 0.3920/0.2977 升至 0.5025/0.4136，**不能解释为"背景依赖减弱"**——
-  背景单独输入更能预测真实标签，可能意味着背景仍含更多类别线索。该项需补预测类别分布、
-  置信度/熵及 normal→background 翻转统计后再下结论（D 可协助，依赖 e5a 权重与三态产物）。
-- 现阶段：C 已报告表 5-1 / 表 5-2 数字；A 标注为"候选达标"，尚未独立复跑验收。
-  PV segmented 与 foreground 的提升方向一致，但 background 项不能作为"背景依赖减弱"的证据。
+  背景单独输入更能预测真实标签，可能意味着背景仍含更多类别线索。该项的预测类别分布、
+  置信度/熵及 normal→background 翻转统计见 5.4 节，结论仍保留 caveat。
+- 现阶段：表 5-1 / 表 5-2 数字已由 A 用 Release `v1.0-e5a` + `v1.0-tristate` 独立复跑确认（见 5.5 节）。
+  PV segmented 与 foreground 的提升方向一致，但 background 项不能单独作为"背景依赖减弱"的证据。
 
 ### 5.3 e5a 局限（C 在 Issue #27 声明，写报告时保留）
 
@@ -216,28 +216,27 @@
   SHA-256 `1b4ce150…`）与 [`v1.0-tristate`](https://github.com/a-ying-w/rgzn/releases/tag/v1.0-tristate)
   （`tristate_test.zip`，SHA-256 `fc3ad9ad…`，含 test 三态图 4209 张、`manifest.csv` 与三份 CSV）；
   D 已下载校验（SHA-256 与 Release digest 一致），用统一入口重跑三态并补 5.4 节诊断。
-- **仍待队友（A 的验收阻塞项）**：A 用 `v1.0-e5a` + `v1.0-tristate` 独立复跑 e5a 三套定量与
-  E1B/e5a 三态，给出最终验收结论（当前 e5a 仍为“C 报告候选达标，A 未独立验收”）。
+- **验收阻塞项：无**。A 已于 2026-12-19 用 `v1.0-e5a` + `v1.0-tristate`
+  完成 e5a 三套定量与 E1B/e5a 三态独立复跑，结论见 5.5 节；e5a 判定为“成功达标”。
 
 ### 5.4 三态补充诊断（D，2026-12-19；对应 A 审核第 ③ 项）
 
 针对 A 指出的“不能只比较 Acc、不能写成背景依赖减弱”，D 用 C 共享的 `v1.0-e5a` 权重与
 `v1.0-tristate`（SHA-256 均已校验）在统一入口 `src.eval --no-append` 上重跑 E1B / e5a ×
 normal / foreground / background（test 1403×3），并用 `scripts/tri_state_diag.py` 统计预测类别分布、
-置信度/熵与 normal→background 翻转。D 本地指标与 C 参考值在 normal / foreground 逐位一致，
-background 差约 1 张图（E1B `0.3920 / 0.2976` vs C `0.3920 / 0.2977`；e5a `0.5032 / 0.4140`
-vs C `0.5025 / 0.4136`），对结论无影响；**A 独立复跑值仍为最终口径**。
+置信度/熵与 normal→background 翻转。下表数字已按 A 的独立复跑值统一（A 与 C 报告值逐位一致；
+D 本地 background 行曾差约 1 张图：E1B `0.2976`、e5a `0.5032 / 0.4140`，以 A 值为最终口径）。
 
 表 5-3 三态置信度 / 熵（置信度 = softmax 最大概率；熵 = 六类 softmax 香农熵，bit；归一化熵 = H / log2(6)）
 
 | 模型 | 状态 | Acc / Macro-F1 | 平均置信度 | 平均熵（bit） | 归一化熵 | 置信度 ≥0.9 | 答对 / 答错平均置信 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| E1B | normal | 0.9957 / 0.9953 | 0.9146 | 0.588 | 0.227 | 80.0% | 0.9159 / 0.6156 |
-| E1B | foreground | 0.9081 / 0.8997 | 0.7023 | 1.342 | 0.519 | 13.3% | 0.7258 / 0.4709 |
-| E1B | background | 0.3920 / 0.2976 | 0.4766 | 1.994 | 0.771 | 0.9% | 0.5297 / 0.4424 |
-| e5a | normal | 0.9943 / 0.9943 | 0.9100 | 0.606 | 0.234 | 77.8% | 0.9122 / 0.5290 |
+| E1B | normal | 0.9957 / 0.9953 | 0.9146 | 0.588 | 0.227 | 80.1% | 0.9159 / 0.6158 |
+| E1B | foreground | 0.9081 / 0.8997 | 0.7023 | 1.342 | 0.519 | 13.3% | 0.7257 / 0.4708 |
+| E1B | background | 0.3920 / 0.2977 | 0.4767 | 1.994 | 0.771 | 0.9% | 0.5297 / 0.4425 |
+| e5a | normal | 0.9943 / 0.9943 | 0.9100 | 0.606 | 0.234 | 77.8% | 0.9122 / 0.5291 |
 | e5a | foreground | 0.9879 / 0.9871 | 0.8878 | 0.705 | 0.273 | 58.9% | 0.8918 / 0.5606 |
-| e5a | background | 0.5032 / 0.4140 | 0.3505 | 2.300 | 0.890 | 0.0% | 0.3802 / 0.3205 |
+| e5a | background | 0.5025 / 0.4136 | 0.3505 | 2.300 | 0.890 | 0.0% | 0.3804 / 0.3204 |
 
 表 5-4 预测类别分布（数量 / 占比，N=1403；列名省略 `Tomato___` 前缀）
 
@@ -245,36 +244,82 @@ vs C `0.5025 / 0.4136`），对结论无影响；**A 独立复跑值仍为最终
 |---|---|---:|---:|---:|---:|---:|---:|
 | E1B | normal | 318 / 22.7% | 151 / 10.8% | 286 / 20.4% | 142 / 10.1% | 267 / 19.0% | 239 / 17.0% |
 | E1B | foreground | 321 / 22.9% | 166 / 11.8% | 388 / 27.7% | 100 / 7.1% | 254 / 18.1% | 174 / 12.4% |
-| E1B | background | 34 / 2.4% | 40 / 2.9% | 591 / 42.1% | 31 / 2.2% | 693 / 49.4% | 14 / 1.0% |
+| E1B | background | 34 / 2.4% | 39 / 2.8% | 592 / 42.2% | 31 / 2.2% | 693 / 49.4% | 14 / 1.0% |
 | e5a | normal | 320 / 22.8% | 150 / 10.7% | 285 / 20.3% | 143 / 10.2% | 266 / 19.0% | 239 / 17.0% |
 | e5a | foreground | 319 / 22.7% | 148 / 10.5% | 289 / 20.6% | 140 / 10.0% | 268 / 19.1% | 239 / 17.0% |
-| e5a | background | 402 / 28.7% | 149 / 10.6% | 430 / 30.6% | 1 / 0.1% | 219 / 15.6% | 202 / 14.4% |
+| e5a | background | 401 / 28.6% | 149 / 10.6% | 431 / 30.7% | 1 / 0.1% | 219 / 15.6% | 202 / 14.4% |
 
 表 5-5 normal→background 翻转统计（按图片 key 对齐，N=1403）
 
 | 模型 | 预测变化 | 变化率 | 都不变且都对 | 对→错 | 错→对 | 前后都错 | normal→foreground 变化 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | E1B | 853 | 60.80% | 548 | 849 | 2 | 4 | 127（9.05%） |
-| e5a | 700 | 49.89% | 703 | 692 | 3 | 5 | 9（0.64%） |
+| e5a | 701 | 49.96% | 702 | 693 | 3 | 5 | 9（0.64%） |
 
-- 转移矩阵摘要：E1B 的 background 预测坍缩到 Septoria（693，49.4%）与 Late_blight（591，42.1%），
-  两者合计 91.5%，healthy 仅 14（1.0%）、Bacterial_spot 34（2.4%）；e5a background 分布更分散
-  （Bacterial_spot 402 / 28.7%、Late_blight 430 / 30.6%、healthy 202 / 14.4%、Septoria 219 / 15.6%、
+- 转移矩阵摘要：E1B 的 background 预测坍缩到 Septoria（693，49.4%）与 Late_blight（592，42.2%），
+  两者合计 91.6%，healthy 仅 14（1.0%）、Bacterial_spot 34（2.4%）；e5a background 分布更分散
+  （Bacterial_spot 401 / 28.6%、Late_blight 431 / 30.7%、healthy 202 / 14.4%、Septoria 219 / 15.6%、
   Early_blight 149 / 10.6%），但 **Leaf_Mold 仅 1 张（0.1%）**，仍明显偏斜。完整转移矩阵与
   逐类 recall 见 `outputs/external/eval/tri_state_diag.md`。
 - 解读（按 A 口径，**不能写成“背景依赖减弱”或“三态方向一致”**）：
   1. **正向证据**：e5a foreground 从 `0.9081 / 0.8997` 升到 `0.9879 / 0.9871`，normal→foreground
-     仅 9 张翻转（E1B 127 张）；normal→background 翻转从 853（60.80%）降到 700（49.89%），
+     仅 9 张翻转（E1B 127 张）；normal→background 翻转从 853（60.80%）降到 701（49.96%），
      说明背景依赖确实被削弱。
-  2. **保留项**：e5a 在 background-only 上 Acc 仍从 0.3920 升至 0.5032（远高于随机 ≈0.167），
+  2. **保留项**：e5a 在 background-only 上 Acc 仍从 0.3920 升至 0.5025（远高于随机 ≈0.167），
      且预测分布仍偏向 Late_blight / Bacterial_spot，背景单独输入仍含类别线索。与此同时 e5a 在
-     background-only 上平均置信度更低（0.3505 vs E1B 0.4766）、熵更高（2.300 vs 1.994 bit，
+     background-only 上平均置信度更低（0.3505 vs E1B 0.4767）、熵更高（2.300 vs 1.994 bit，
      归一化熵 0.890、置信度 ≥0.9 占 0.0%），说明它并非“更自信地依赖背景”，但不能据此声称
      背景依赖消失。
-  3. 结论表述：foreground 提升与翻转减少支持“背景依赖被削弱”；background 项保留上述
-     分布 / 置信度 caveat，最终数字以 A 独立复跑为准。
+  3. 结论表述：foreground 提升与翻转减少支持“背景被削弱”；background 项保留上述
+     分布 / 置信度 caveat。该结论与 A 独立复跑值一致（见 5.5 节）。
 - 复现命令：`python scripts/tri_state_diag.py --model e1b=e1b_resnet18_ft_r100_s42 --model e5a=e5a_resnet18_ft_r100_s42`
   （读取 `runs/<prefix>_eval_tristate_{normal,foreground,background}/predictions.csv`）。
+
+### 5.5 A 独立复跑验收（2026-12-19，最终口径）
+
+**输入校验**（全部下载后做整文件 SHA-256，与 GitHub Release digest 逐字节一致）：
+
+- `v1.0-e5a` 资产 `e5a_resnet18_ft_r100_s42_best.pth`：44,794,571 字节，`1b4ce150…35ab4`
+- `v1.0-tristate` 资产 `tristate_test.zip`：345,007,087 字节，`fc3ad9ad…d9542`
+  （`zipfile.testzip()` 通过；含 test 三态图 4209 张 + `manifest.csv` + 三份 CSV，各 1403 行）
+
+**三套定量**（`scripts/eval_bg_exp.py` → `src.eval --no-append`，CPU，确定性设置）：
+
+| 模型 | PV color Acc / Macro-F1 | PV segmented Acc / Macro-F1 | PlantDoc Acc / Macro-F1 |
+|---|---|---|---|
+| E1B（基线，Release `v1.0-e1b`） | 0.995723 / 0.995317 | 0.682823 / 0.655573 | 0.288744 / 0.199721 |
+| e5a（Release `v1.0-e5a`） | **0.994298 / 0.994274** | **0.933713 / 0.929358** | **0.357259 / 0.260820** |
+
+- PlantDoc Macro-F1 提升 **+6.11 点**（0.199721 → 0.260820）；PV color Macro-F1 跌幅 **−0.10 点**
+  （0.995317 → 0.994274）。两项同时满足 v2.3 成功口径 → **成功达标**。
+- 与 C 报告值（`0.9943 / 0.9943`、`0.9337 / 0.9294`、`0.3573 / 0.2608`）四位小数逐位一致；
+  D 本地 `0.940128 / 0.935788` 的 1 张图差异未复现。
+- 逐图 `predictions.csv` 用独立实现复算（不调用 `src.eval` 的指标函数）：
+  `0.994298 / 0.994274`、`0.933713 / 0.929358`、`0.357259 / 0.260820`，与 `eval.json` 完全一致；
+  三份产物样本数 1403 / 1403 / 613，混淆矩阵总数与样本数相等。
+
+**三态诊断**（`src.eval --condition`，同一入口）：
+
+| 模型 | normal Acc / F1 | foreground Acc / F1 | background Acc / F1 |
+|---|---|---|---|
+| E1B | 0.995723 / 0.995317 | 0.908054 / 0.899745 | 0.392017 / 0.297671 |
+| e5a | 0.994298 / 0.994274 | 0.987883 / 0.987070 | 0.502495 / 0.413586 |
+
+- 六个数字与 C 报告值逐位一致（E1B background `0.3920 / 0.2977`、e5a `0.5025 / 0.4136`）。
+- 诊断统计（`scripts/tri_state_diag.py`，A 复跑）：e5a 的 normal→foreground 翻转 **9 张（0.64%）**、
+  E1B **127 张（9.05%）**；normal→background 翻转 e5a **701 张（49.96%）**、E1B **853 张（60.80%）**；
+  e5a background-only 平均置信度 0.3505、平均熵 2.300 bit，E1B 为 0.4767 / 1.994 bit。
+- 判定表述：**foreground 稳定性提升 + 翻转减少 → 背景依赖被削弱（正向证据成立）**；
+  background-only 的 Acc 上升仍不作“方向一致”的证据，保留 5.4 节的分布 / 置信度 caveat。
+
+**复现命令**（仓库根目录，权重与三态包按 5.2 节放入对应路径）：
+
+```bash
+python scripts/eval_bg_exp.py --ckpt runs/e5a_resnet18_ft_r100_s42/best.pth --exp-id e5a --model-name E5A
+python scripts/tri_state_diag.py --model e1b=e1b_resnet18_ft_r100_s42 --model e5a=e5a_resnet18_ft_r100_s42
+```
+
+全程 `--no-append`，`results/results.csv` 未新增或修改任何行。
 
 ## 6. 可引用文件
 
@@ -283,4 +328,5 @@ vs C `0.5025 / 0.4136`），对结论无影响；**A 独立复跑值仍为最终
 - `src/eval.py --split-csv`、`--condition`
 - `scripts/tri_state_diag.py`（三态分布 / 置信度 / 熵 / 翻转统计）
 - `outputs/external/eval/summary.csv`、`outputs/external/eval/leaf_test_diag.md`、`outputs/external/eval/tri_state_diag.md`
-- `runs/*_eval_external_plantdoc_clean/eval.json`、`runs/*_eval_segmented_clean/eval.json`
+- `runs/*_eval_external_plantdoc_clean/eval.json`、`runs/*_eval_segmented_clean/eval.json`、
+  `runs/*_eval_tristate_{normal,foreground,background}/{eval.json,predictions.csv}`
